@@ -66,7 +66,7 @@
                 <li><strong>Horario en vivo:</strong> desde las 6:00 PM VE (hasta fin de rondas). Recargas y apartados en preventa disponibles.</li>
                 <li><strong>Tablero 1–15:</strong> <span class="text-emerald-400 font-bold">Verde + ➤</span> = tuyas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Negro</span> = libres.</li>
                 <li><strong>4 líneas ganadoras:</strong> se marcan en orden (1.ª, 2.ª, 3.ª y 4.ª).</li>
-                <li><strong>Liberación de líneas y bajas:</strong> se solicitan por Soporte Técnico Interno.</li>
+                <li><strong>Liberación de líneas:</strong> se solicita por Soporte Técnico Interno.</li>
                 <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro.</li>
                 <li><strong>Retiros:</strong> 8:00 a. m. a 11:30 p. m. (VE).</li>
             </ul>
@@ -223,17 +223,11 @@
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
                 <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Técnico Interno</h3>
-                <p class="text-[10px] text-slate-400">¿Quieres liberar una línea apartada o cerrar tu cuenta? Solicítalo aquí; la administración lo atiende.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito liberar mi línea apartada en la ronda activa y devolver el saldo a mi billetera.'"
-                        class="text-[11px] bg-slate-800 hover:bg-slate-700 text-yellow-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
-                        📝 Liberar línea apartada
-                    </button>
-                    <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito cerrar o eliminar mi cuenta. Por favor revisar mi saldo y tickets pendientes.'"
-                        class="text-[11px] bg-slate-800 hover:bg-slate-700 text-rose-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
-                        🔒 Solicitar baja de cuenta
-                    </button>
-                </div>
+                <p class="text-[10px] text-slate-400">¿Necesitas liberar una línea apartada o reportar algo? Escríbelo aquí y la administración lo atiende.</p>
+                <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito liberar mi línea apartada en la ronda activa y devolver el saldo a mi billetera.'"
+                    class="text-[11px] bg-slate-800 hover:bg-slate-700 text-yellow-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
+                    📝 Autollenar solicitud de liberación de línea
+                </button>
                 <textarea id="ticket-txt" rows="3" placeholder="Escribe tu consulta o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></textarea>
                 <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold cursor-pointer">Enviar Ticket</button>
                 <div id="mis-tickets" class="max-h-48 overflow-y-auto space-y-1.5 text-[11px]"></div>
@@ -754,11 +748,7 @@
         function enviarTicket() {
             const msg = document.getElementById('ticket-txt').value.trim();
             if (!msg) return;
-            const categoria = /baja|eliminar|cerrar.*cuenta/i.test(msg)
-                ? 'baja_cuenta'
-                : /liberar/i.test(msg)
-                    ? 'liberacion_linea'
-                    : 'general';
+            const categoria = /liberar/i.test(msg) ? 'liberacion_linea' : 'general';
             db.ref('expressSoporte').push({ userId: usuario.id, nombre: usuario.nombre, categoria, msg, estado: 'abierto', ts: Date.now() });
             document.getElementById('ticket-txt').value = '';
         }
