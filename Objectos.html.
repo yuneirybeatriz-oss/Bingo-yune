@@ -3,328 +3,606 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Objetos Yune 🎯🪜💍🔑</title>
+    <title>Admin · Sala de Líneas Express</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; }
-        .neon-glow { text-shadow: 0 0 10px rgba(236, 72, 153, 0.7), 0 0 20px rgba(236, 72, 153, 0.5); }
-        .card-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5); }
-        @keyframes pulse-slow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.02); } }
-        .alert-winner { animation: pulse-slow 1.2s infinite; }
+        body { font-family: 'Poppins', sans-serif; background: #0b0912; color: #f8fafc; }
+        .bola-b { background: #2563eb; color: #fff; }
+        .bola-i { background: #dc2626; color: #fff; }
+        .bola-n { background: #e2e8f0; color: #0f172a; }
+        .bola-g { background: #16a34a; color: #fff; }
+        .bola-o { background: #facc15; color: #0f172a; }
     </style>
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between p-4">
+<body class="min-h-screen p-2.5 md:p-5 flex flex-col items-center">
 
-    <div class="w-full max-w-4xl mx-auto flex flex-col items-center flex-grow">
-        <!-- Encabezado -->
-        <header class="w-full text-center py-4 mb-4 border-b border-slate-700">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-pink-500 neon-glow">🎯 Game Objetos Yune 🪜💍🔑</h1>
-            <p class="text-sm text-slate-400 mt-1">¡El juego express de 5 marcas! ¡Llega a la meta y gana!</p>
-            <div class="flex justify-center gap-4 mt-2 text-xs text-slate-300">
-                <span>👥 Conectadas: <strong id="contador-conectadas" class="text-emerald-400">1</strong></span>
-                <span>👑 Administradora: <strong class="text-amber-400">Yuneiry</strong></span>
+    <!-- ACCESO ADMIN -->
+    <section id="vista-admin-login" class="w-full max-w-sm my-auto bg-slate-900 border border-purple-500/40 rounded-3xl p-6 flex flex-col gap-3.5 shadow-2xl">
+        <div class="text-center">
+            <h1 class="text-xl font-extrabold text-pink-400">Panel de Administración</h1>
+            <p class="text-[11px] text-slate-400">Sala de Líneas Express · En vivo desde las 6:00 PM VE</p>
+        </div>
+        <input id="admin-clave" type="password" placeholder="Clave de administración" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+        <button onclick="entrarAdmin()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 font-bold text-sm cursor-pointer">Entrar al panel</button>
+        <p id="admin-login-err" class="text-xs text-rose-400 text-center min-h-[18px]"></p>
+    </section>
+
+    <!-- PANEL PRINCIPAL -->
+    <main id="vista-admin" class="hidden w-full max-w-5xl flex-col gap-4 pb-12">
+
+        <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-pink-500/40 rounded-2xl px-4 py-3">
+            <div>
+                <h2 class="text-base md:text-lg font-extrabold text-pink-400">Control Express · <span id="lbl-ronda-top" class="text-yellow-300">ronda_1</span></h2>
+                <p class="text-[11px] text-slate-400">Bolas cantadas: <strong id="lbl-total-bolas" class="text-white">0</strong> · Ganadoras: <strong id="lbl-total-gan" class="text-yellow-300">0/4</strong></p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="btn-sala" onclick="toggleSala()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">...</button>
+                <button id="btn-preventa" onclick="togglePreventa()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">...</button>
+                <button id="btn-doble" onclick="toggleDoble()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">...</button>
+                <button onclick="location.reload()" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Salir</button>
             </div>
         </header>
 
-        <!-- Panel de Control Administradora (Oculto inicialmente) -->
-        <div id="panel-admin" class="w-full bg-slate-800 border border-amber-500/50 p-4 rounded-xl mb-6 shadow-xl hidden">
-            <h2 class="text-amber-400 font-bold text-lg mb-2 flex items-center gap-2">🛠️ Panel de Control de Yune</h2>
-            <div class="flex flex-wrap gap-3 items-center">
-                <select id="select-objeto-sorteo" class="bg-slate-900 border border-slate-700 text-white p-2 rounded-lg text-sm">
-                    <option value="0">🪜 Escalera</option>
-                    <option value="1">💍 Anillo</option>
-                    <option value="2">🔑 Llave</option>
-                    <option value="3">⭐ Estrella</option>
-                    <option value="4">👑 Corona</option>
-                    <option value="5">🚗 Carro</option>
-                    <option value="6">🎩 Sombrero</option>
-                    <option value="7">🍼 Botella</option>
-                    <option value="8">🏠 Casa</option>
-                    <option value="9">☀️ Sol</option>
-                </select>
-                <button onclick="registrarSalidaAdmin()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition">
-                    ⚡ Registrar Salida (+1 Marca)
-                </button>
-                <button onclick="reiniciarJuego()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-2 rounded-lg text-sm transition">
-                    🔄 Reiniciar Juego
-                </button>
+        <!-- AVISO DE INICIO + RONDA + PRECIOS + PREMIOS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2.5">
+                <h3 class="text-xs font-extrabold text-yellow-300 uppercase">📢 Ronda, Aviso y Transmisión</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="cfg-ronda" type="text" placeholder="ronda_1" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                    <button onclick="cambiarRonda()" class="bg-purple-600 hover:bg-purple-500 rounded-xl text-xs font-bold cursor-pointer">Activar ronda</button>
+                </div>
+                <input id="cfg-aviso" type="text" placeholder="Ej: ¡Ya arrancó el en vivo! Revisa tus líneas apartadas." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="guardarAviso(true)" class="bg-emerald-700 hover:bg-emerald-600 py-2 rounded-xl text-xs font-bold cursor-pointer">Mostrar aviso</button>
+                    <button onclick="guardarAviso(false)" class="bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-xs font-bold cursor-pointer">Quitar aviso</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <input id="cfg-stream" type="text" placeholder="URL iframe stream" class="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <button onclick="guardarStream()" class="bg-sky-700 hover:bg-sky-600 rounded-xl text-xs font-bold cursor-pointer">Guardar</button>
+                </div>
             </div>
-        </div>
 
-        <!-- Botón para abrir panel de admin -->
-        <div class="w-full text-right mb-4">
-            <button onclick="pedirClaveAdmin()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-400 px-3 py-1.5 rounded-lg border border-slate-700 transition">
-                🔐 Modo Administradora
-            </button>
-        </div>
-
-        <!-- Cuadrícula de los 10 Objetos -->
-        <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 mb-8" id="grid-objetos">
-            <!-- Los objetos se cargan aquí automáticamente -->
-        </div>
-
-        <!-- Podio de Ganadores -->
-        <div class="w-full bg-slate-800/80 border border-emerald-500/40 p-4 rounded-xl mb-6 shadow-lg">
-            <h3 class="text-emerald-400 font-bold text-base mb-2 text-center">🏆 Podio de Ganadores (Primeros 4 Lugares)</h3>
-            <div id="podio-lista" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-center text-sm text-slate-300">
-                <div class="bg-slate-900 p-2 rounded border border-slate-700">🥇 1.º: <span id="podio-0" class="text-amber-400 font-semibold">Esperando...</span></div>
-                <div class="bg-slate-900 p-2 rounded border border-slate-700">🥈 2.º: <span id="podio-1" class="text-slate-300 font-semibold">Esperando...</span></div>
-                <div class="bg-slate-900 p-2 rounded border border-slate-700">🥉 3.º: <span id="podio-2" class="text-amber-600 font-semibold">Esperando...</span></div>
-                <div class="bg-slate-900 p-2 rounded border border-slate-700">🏅 4.º: <span id="podio-slate" class="text-emerald-400 font-semibold">Esperando...</span></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2.5">
+                <h3 class="text-xs font-extrabold text-emerald-400 uppercase">💰 Precio de Línea y 4 Premios</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] text-slate-400">Precio línea</label>
+                        <input id="cfg-precio" type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400">1.ª Línea</label>
+                        <input id="cfg-p1" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400">2.ª Línea</label>
+                        <input id="cfg-p2" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400">3.ª Línea</label>
+                        <input id="cfg-p3" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[10px] text-slate-400">4.ª Línea</label>
+                        <input id="cfg-p4" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+                    </div>
+                </div>
+                <button onclick="guardarPreciosPremios()" class="bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-extrabold cursor-pointer">Guardar precios y premios</button>
             </div>
-        </div>
+        </section>
 
-        <!-- Chat en Vivo -->
-        <div class="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-xl flex flex-col h-64">
-            <h3 class="text-sm font-bold text-pink-400 mb-2">💬 Chat en Vivo de las Jugadoras</h3>
-            <div id="chat-mensajes" class="flex-grow overflow-y-auto space-y-2 text-xs bg-slate-900/60 p-3 rounded-lg mb-3 border border-slate-800">
-                <!-- Mensajes del chat -->
+        <!-- TECLADO 1–75 PARA CANTAR BOLAS -->
+        <section class="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold text-pink-300 uppercase">🎱 Marcar Bolas (1–75)</h3>
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="deshacerBola()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">↩ Deshacer última</button>
+                    <button onclick="reiniciarRonda(false)" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🔄 Limpiar solo bolas</button>
+                    <button onclick="cerrarYArchivarRonda()" class="bg-rose-900 hover:bg-rose-800 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">📦 Cerrar, guardar y limpiar ronda</button>
+                </div>
             </div>
-            <div class="flex gap-2">
-                <input type="text" id="chat-nombre" placeholder="Tu nombre..." class="w-1/3 bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-xs">
-                <input type="text" id="chat-texto" placeholder="Escribe un mensaje..." class="w-2/3 bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-xs" onkeypress="if(event.key === 'Enter') enviarMensaje()">
-                <button onclick="enviarMensaje()" class="bg-pink-600 hover:bg-pink-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition">Enviar</button>
-            </div>
-        </div>
-    </div>
+            <div id="teclado-1-75" class="grid grid-cols-5 gap-1 text-[10px] font-bold text-center"></div>
+        </section>
 
-    <!-- Script de Configuración y Firebase -->
+        <!-- 4 LÍNEAS GANADORAS + LIBERAR LÍNEAS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="bg-slate-900 border border-yellow-400/40 rounded-2xl p-4 flex flex-col gap-2.5">
+                <h3 class="text-xs font-extrabold text-yellow-300 uppercase">🏆 4 Líneas Ganadoras (Pago sin duplicar)</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="gan-1" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white"></select>
+                    <select id="gan-2" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white"></select>
+                    <select id="gan-3" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white"></select>
+                    <select id="gan-4" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white"></select>
+                </div>
+                <button onclick="guardarGanadorasYPagar()" class="bg-emerald-600 hover:bg-emerald-500 py-2 rounded-xl text-xs font-extrabold cursor-pointer">Guardar ganadoras y acreditar premios</button>
+                <p id="msg-ganadoras" class="text-[11px] text-slate-300"></p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+                <h3 class="text-xs font-extrabold text-emerald-400 uppercase">🔓 Líneas Ocupadas (Liberar + Reembolso)</h3>
+                <div id="lista-lineas-ocupadas" class="max-h-52 overflow-y-auto space-y-1.5 text-xs">Cargando...</div>
+            </div>
+        </section>
+
+        <!-- RECARGAS Y RETIROS PENDIENTES -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+            <h3 class="text-xs font-extrabold text-sky-400 uppercase">💳 Recargas y Retiros Pendientes</h3>
+            <div id="lista-movs" class="space-y-2 text-xs">Sin movimientos pendientes.</div>
+        </section>
+
+        <!-- LIBROS DE CONTROL: GANADORES, TRANSFERENCIAS Y RONDAS -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+            <div class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-col gap-2">
+                <h3 class="text-xs font-extrabold text-yellow-300 uppercase">🏅 Registro de Ganadoras</h3>
+                <div id="registro-premios" class="max-h-60 overflow-y-auto space-y-1.5 text-[11px] text-slate-300">Sin premios registrados.</div>
+            </div>
+
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col gap-2">
+                <h3 class="text-xs font-extrabold text-emerald-300 uppercase">💸 Historial de Transferencias / Caja</h3>
+                <div id="registro-transferencias" class="max-h-60 overflow-y-auto space-y-1.5 text-[11px] text-slate-300">Sin transferencias registradas.</div>
+            </div>
+
+            <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 flex flex-col gap-2">
+                <h3 class="text-xs font-extrabold text-purple-300 uppercase">🗂️ Rondas Archivadas</h3>
+                <div id="registro-rondas" class="max-h-60 overflow-y-auto space-y-1.5 text-[11px] text-slate-300">Sin rondas archivadas.</div>
+            </div>
+        </section>
+
+        <!-- SOPORTE TÉCNICO INTERNO -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+            <h3 class="text-xs font-extrabold text-pink-400 uppercase">🛠️ Soporte Técnico Interno</h3>
+            <div id="lista-tickets" class="space-y-2 text-xs">Sin tickets.</div>
+        </section>
+
+        <!-- CUENTAS REGISTRADAS (BUSCAR / MOVIMIENTOS / AJUSTAR SALDO / BORRAR PRUEBAS) -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold text-amber-300 uppercase">👤 Cuentas Registradas</h3>
+                <input id="buscar-cuenta" oninput="pintarCuentas()" type="text" placeholder="Buscar por cédula o nombre..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64">
+            </div>
+            <div id="lista-cuentas" class="max-h-72 overflow-y-auto space-y-1.5 text-xs">Cargando...</div>
+            <div id="visor-movs-usuario" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <strong id="visor-movs-titulo" class="text-sky-300">Movimientos</strong>
+                    <button onclick="document.getElementById('visor-movs-usuario').classList.add('hidden')" class="text-slate-400 hover:text-white cursor-pointer">Cerrar</button>
+                </div>
+                <div id="visor-movs-lista" class="max-h-44 overflow-y-auto space-y-1 text-[11px] text-slate-300"></div>
+            </div>
+        </section>
+
+    </main>
+
     <script>
-        // Tus credenciales reales de Firebase extraídas de tu Bingo
-        const firebaseConfig = {
-            apiKey: "AIzaSyByHk5Bv_33SjU9v9_7-VqK-...", // (Tus llaves reales configuradas aquí)
-            authDomain: "bingo-lineal-yune.firebaseapp.com",
-            databaseURL: "https://bingo-lineal-yune-default-rtdb.firebaseio.com",
-            projectId: "bingo-lineal-yune",
-            storageBucket: "bingo-lineal-yune.appspot.com",
-            messagingSenderId: "123456789",
-            appId: "1:1234:web:abcd"
-        };
-
-        // Inicializar Firebase
-        firebase.initializeApp(firebaseConfig);
+        const firebaseConfig = { databaseURL: "https://bingo-lineal-yune-default-rtdb.firebaseio.com/" };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        // Lista de los 10 objetos del juego
-        const listaObjetos = [
-            { id: 0, nombre: "Escalera", icono: "🪜" },
-            { id: 1, nombre: "Anillo", icono: "💍" },
-            { id: 2, nombre: "Llave", icono: "🔑" },
-            { id: 3, nombre: "Estrella", icono: "⭐" },
-            { id: 4, nombre: "Corona", icono: "👑" },
-            { id: 5, nombre: "Carro", icono: "🚗" },
-            { id: 6, nombre: "Sombrero", icono: "🎩" },
-            { id: 7, nombre: "Botella", icono: "🍼" },
-            { id: 8, nombre: "Casa", icono: "🏠" },
-            { id: 9, nombre: "Sol", icono: "☀️" }
-        ];
+        const CLAVE_ADMIN_DEFAULT = 'Yune2026';
 
-        let datosJuego = {
-            objetos: {}
-        };
+        let rondaId = 'ronda_1';
+        let config = { cerrada: false, preventaAbierta: true, rondaDobleActiva: false, precioLinea: 100, premios: { 1: 300, 2: 200, 3: 150, 4: 100 } };
+        let rondaData = { bolas: [], ganadorasOrden: [], lineas: {} };
+        let premiosPagados = {};
+        let registroPremios = {};
+        let registroTransferencias = {};
+        let registroRondas = {};
+        let usuarios = {};
+        let movs = {};
+        let tickets = {};
 
-        // Inicializar datos predeterminados en Firebase si no existen
-        db.ref('game_objetos').once('value', (snapshot) => {
-            if (!snapshot.exists()) {
-                let inicial = {};
-                listaObjetos.forEach(obj => {
-                    inicial[obj.id] = {
-                        marcas: 0, // de 0 a 5
-                        estado: "Disponible", // Disponible, Reservado, Pagado
-                        jugadora: ""
-                    };
+        function fmtFechaVE(ts) {
+            return new Date(ts || Date.now()).toLocaleString('es-VE', { timeZone: 'America/Caracas', hour12: true });
+        }
+
+        function entrarAdmin() {
+            const c = document.getElementById('admin-clave').value.trim();
+            if (c !== CLAVE_ADMIN_DEFAULT) {
+                document.getElementById('admin-login-err').innerText = 'Clave incorrecta.';
+                return;
+            }
+            document.getElementById('vista-admin-login').classList.add('hidden');
+            const panel = document.getElementById('vista-admin');
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            llenarSelectsGanadoras();
+            iniciarEscuchas();
+        }
+
+        function llenarSelectsGanadoras() {
+            const opts = '<option value="">-- Sin asignar --</option>' + Array.from({ length: 15 }, (_, i) => `<option value="${i + 1}">Línea ${i + 1}</option>`).join('');
+            [1, 2, 3, 4].forEach(n => { document.getElementById(`gan-${n}`).innerHTML = opts; });
+        }
+
+        function iniciarEscuchas() {
+            db.ref('expressRoom/config').on('value', s => {
+                config = Object.assign({ cerrada: false, preventaAbierta: true, rondaDobleActiva: false, precioLinea: 100, premios: { 1: 300, 2: 200, 3: 150, 4: 100 } }, s.val() || {});
+                rondaId = config.rondaActiva || 'ronda_1';
+                document.getElementById('lbl-ronda-top').innerText = rondaId;
+                document.getElementById('cfg-ronda').value = rondaId;
+                document.getElementById('cfg-aviso').value = config.avisoInicio || '';
+                document.getElementById('cfg-precio').value = config.precioLinea || 100;
+                const p = config.premios || {};
+                document.getElementById('cfg-p1').value = p[1] ?? p['1'] ?? 300;
+                document.getElementById('cfg-p2').value = p[2] ?? p['2'] ?? 200;
+                document.getElementById('cfg-p3').value = p[3] ?? p['3'] ?? 150;
+                document.getElementById('cfg-p4').value = p[4] ?? p['4'] ?? 100;
+                pintarBotonesEstado();
+                escucharRonda();
+            });
+
+            db.ref('expressRoom/streamUrl').once('value', s => {
+                document.getElementById('cfg-stream').value = s.val() || '';
+            });
+
+            db.ref('expressPremiosPagados').on('value', s => { premiosPagados = s.val() || {}; });
+            db.ref('expressRegistroPremios').on('value', s => { registroPremios = s.val() || {}; pintarRegistroPremios(); });
+            db.ref('expressTransferenciasAdmin').on('value', s => { registroTransferencias = s.val() || {}; pintarRegistroTransferencias(); });
+            db.ref('expressHistorialRondas').on('value', s => { registroRondas = s.val() || {}; pintarRegistroRondas(); });
+            db.ref('expressUsers').on('value', s => { usuarios = s.val() || {}; pintarCuentas(); pintarLineasOcupadas(); });
+            db.ref('expressMovs').on('value', s => { movs = s.val() || {}; pintarMovs(); });
+            db.ref('expressSoporte').on('value', s => { tickets = s.val() || {}; pintarTickets(); });
+        }
+
+        let refRondaActual = null;
+        function escucharRonda() {
+            if (refRondaActual) refRondaActual.off();
+            refRondaActual = db.ref(`expressRoom/rondas/${rondaId}`);
+            refRondaActual.on('value', s => {
+                rondaData = Object.assign({ bolas: [], ganadorasOrden: [], lineas: {} }, s.val() || {});
+                const bolas = rondaData.bolas || [];
+                const gan = Array.isArray(rondaData.ganadorasOrden) ? rondaData.ganadorasOrden.slice(0, 4) : [];
+                document.getElementById('lbl-total-bolas').innerText = `${bolas.length} / 75`;
+                document.getElementById('lbl-total-gan').innerText = `${gan.length} / 4`;
+                [1, 2, 3, 4].forEach((idx) => {
+                    document.getElementById(`gan-${idx}`).value = gan[idx - 1] ? String(gan[idx - 1]) : '';
                 });
-                db.ref('game_objetos').set(inicial);
+                pintarTeclado1a75();
+                pintarLineasOcupadas();
+            });
+        }
+
+        function pintarBotonesEstado() {
+            const bSala = document.getElementById('btn-sala');
+            bSala.innerText = config.cerrada ? '🛑 Sala CERRADA (Abrir)' : '🟢 Sala ABIERTA (Cerrar)';
+            bSala.className = config.cerrada ? 'bg-rose-700 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer' : 'bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer';
+
+            const bPrev = document.getElementById('btn-preventa');
+            bPrev.innerText = config.preventaAbierta !== false ? '📌 Preventa ON' : '🔒 Preventa OFF';
+            bPrev.className = config.preventaAbierta !== false ? 'bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer' : 'bg-slate-800 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer';
+
+            const bDob = document.getElementById('btn-doble');
+            bDob.innerText = config.rondaDobleActiva ? '🔥 Doble ON' : 'Doble OFF';
+            bDob.className = config.rondaDobleActiva ? 'bg-pink-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer' : 'bg-slate-800 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer';
+        }
+
+        function toggleSala() { db.ref('expressRoom/config/cerrada').set(!config.cerrada); }
+        function togglePreventa() { db.ref('expressRoom/config/preventaAbierta').set(config.preventaAbierta === false); }
+        function toggleDoble() { db.ref('expressRoom/config/rondaDobleActiva').set(!config.rondaDobleActiva); }
+
+        function cambiarRonda() {
+            const nueva = (document.getElementById('cfg-ronda').value.trim() || 'ronda_1').replace(/\s+/g, '_');
+            db.ref('expressRoom/config/rondaActiva').set(nueva);
+        }
+        function guardarAviso(mostrar) {
+            const txt = mostrar ? document.getElementById('cfg-aviso').value.trim() : '';
+            db.ref('expressRoom/config/avisoInicio').set(txt);
+        }
+        function guardarStream() {
+            db.ref('expressRoom/streamUrl').set(document.getElementById('cfg-stream').value.trim());
+        }
+        function guardarPreciosPremios() {
+            const precioLinea = Number(document.getElementById('cfg-precio').value) || 100;
+            const premios = {
+                1: Number(document.getElementById('cfg-p1').value) || 0,
+                2: Number(document.getElementById('cfg-p2').value) || 0,
+                3: Number(document.getElementById('cfg-p3').value) || 0,
+                4: Number(document.getElementById('cfg-p4').value) || 0
+            };
+            db.ref('expressRoom/config').update({ precioLinea, premios });
+            alert('Precios y premios guardados.');
+        }
+
+        function claseBola(n) {
+            if (n <= 15) return 'bola-b';
+            if (n <= 30) return 'bola-i';
+            if (n <= 45) return 'bola-n';
+            if (n <= 60) return 'bola-g';
+            return 'bola-o';
+        }
+
+        function pintarTeclado1a75() {
+            const box = document.getElementById('teclado-1-75');
+            const bolas = rondaData.bolas || [];
+            const setB = new Set(bolas);
+            let html = '';
+            for (let fila = 1; fila <= 15; fila++) {
+                [0, 15, 30, 45, 60].forEach(offset => {
+                    const n = fila + offset;
+                    const marcada = setB.has(n);
+                    html += `<button onclick="toggleBola(${n})" class="py-1.5 rounded-lg border transition cursor-pointer ${marcada ? `${claseBola(n)} border-white ring-1 ring-white` : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-pink-400'}">${n}</button>`;
+                });
             }
-        });
+            box.innerHTML = html;
+        }
 
-        // Escuchar cambios en tiempo real desde Firebase
-        db.ref('game_objetos').on('value', (snapshot) => {
-            if (snapshot.exists()) {
-                datosJuego.objetos = snapshot.val();
-                renderizarPantalla();
+        async function toggleBola(n) {
+            const ref = db.ref(`expressRoom/rondas/${rondaId}/bolas`);
+            await ref.transaction(actual => {
+                const arr = Array.isArray(actual) ? actual.slice() : [];
+                const idx = arr.indexOf(n);
+                if (idx >= 0) arr.splice(idx, 1);
+                else arr.push(n);
+                return arr;
+            });
+        }
+
+        async function deshacerBola() {
+            await db.ref(`expressRoom/rondas/${rondaId}/bolas`).transaction(actual => {
+                const arr = Array.isArray(actual) ? actual.slice() : [];
+                arr.pop();
+                return arr;
+            });
+        }
+
+        async function reiniciarRonda(limpiarCupos) {
+            if (!confirm(limpiarCupos ? `¿Borrar bolas, ganadoras y líneas apartadas de ${rondaId}?` : `¿Limpiar solo bolas y ganadoras de ${rondaId}?`)) return;
+            await db.ref(`expressRoom/rondas/${rondaId}`).update({ bolas: [], ganadorasOrden: [] });
+            if (limpiarCupos) {
+                const lineas = rondaData.lineas || {};
+                for (let i = 1; i <= 15; i++) {
+                    await db.ref(`expressRoom/rondas/${rondaId}/lineas/${i}/cupos`).remove();
+                }
             }
-        });
+        }
 
-        // Renderizar la interfaz visual
-        function renderizarPantalla() {
-            const contenedor = document.getElementById('grid-objetos');
-            contenedor.innerHTML = '';
+        async function cerrarYArchivarRonda() {
+            if (!confirm(`¿Guardar el resumen de ${rondaId} en el historial y limpiar bolas, ganadoras y líneas para la próxima ronda?`)) return;
+            const bolas = rondaData.bolas || [];
+            const gan = Array.isArray(rondaData.ganadorasOrden) ? rondaData.ganadorasOrden.slice(0, 4) : [];
+            const lineas = rondaData.lineas || {};
+            const ocupadas = [];
+            for (let i = 1; i <= 15; i++) {
+                const cupos = (lineas[i] && lineas[i].cupos) || {};
+                Object.keys(cupos).forEach(uid => ocupadas.push({ linea: i, uid, nombre: cupos[uid].nombre || uid }));
+            }
 
-            let ganadores = [];
+            await db.ref('expressHistorialRondas').push({
+                rondaId,
+                ts: Date.now(),
+                totalBolas: bolas.length,
+                bolas,
+                ganadorasOrden: gan,
+                totalLineasOcupadas: ocupadas.length,
+                ocupadas
+            });
 
-            listaObjetos.forEach(obj => {
-                let info = datosJuego.objetos[obj.id] || { marcas: 0, estado: "Disponible", jugadora: "" };
-                
-                if (info.marcas >= 5) {
-                    ganadores.push({ nombre: obj.nombre, icono: obj.icono, jugadora: info.jugadora });
+            await db.ref(`expressRoom/rondas/${rondaId}`).update({ bolas: [], ganadorasOrden: [] });
+            for (let i = 1; i <= 15; i++) {
+                await db.ref(`expressRoom/rondas/${rondaId}/lineas/${i}/cupos`).remove();
+            }
+            alert(`Ronda ${rondaId} archivada y limpiada.`);
+        }
+
+        async function guardarGanadorasYPagar() {
+            const orden = [1, 2, 3, 4].map(n => Number(document.getElementById(`gan-${n}`).value) || null).filter(Boolean);
+            await db.ref(`expressRoom/rondas/${rondaId}/ganadorasOrden`).set(orden);
+            const premios = config.premios || {};
+            const lineas = rondaData.lineas || {};
+            let pagadosCount = 0;
+
+            for (let i = 0; i < orden.length; i++) {
+                const lugar = i + 1;
+                const lineaId = orden[i];
+                const monto = Number(premios[lugar] ?? premios[String(lugar)] ?? 0);
+                if (!monto) continue;
+                const llave = `${rondaId}_${lugar}_${lineaId}`;
+                if (premiosPagados[llave]) continue;
+
+                const cupos = (lineas[lineaId] && lineas[lineaId].cupos) || {};
+                const userIds = Object.keys(cupos);
+                if (!userIds.length) continue;
+
+                await db.ref(`expressPremiosPagados/${llave}`).set({ ts: Date.now(), monto });
+                for (const uid of userIds) {
+                    const nombre = cupos[uid]?.nombre || usuarios[uid]?.nombre || uid;
+                    await db.ref(`expressUsers/${uid}/saldo`).transaction(s => (s || 0) + monto);
+                    await db.ref(`expressUsers/${uid}/movimientos`).push({
+                        tipo: 'premio', monto, detalle: `${lugar}.ª Línea (#${lineaId} · ${rondaId})`, ts: Date.now()
+                    });
+                    await db.ref('expressRegistroPremios').push({
+                        rondaId, lugar, lineaId, userId: uid, nombre, monto, ts: Date.now()
+                    });
+                    await db.ref('expressTransferenciasAdmin').push({
+                        tipo: 'premio', userId: uid, nombre, monto, detalle: `${lugar}.ª Línea #${lineaId} (${rondaId})`, ts: Date.now()
+                    });
+                    pagadosCount++;
                 }
+            }
+            document.getElementById('msg-ganadoras').innerText = `✅ Ganadoras guardadas. Premios acreditados en esta tanda: ${pagadosCount}.`;
+        }
 
-                // Generar estrellitas de progreso (5 marcas)
-                let estrellasHTML = '';
-                for (let i = 1; i <= 5; i++) {
-                    let activa = i <= info.marcas;
-                    estrellasHTML += `<span class="text-lg">${activa ? '⭐' : '⚪'}</span>`;
-                }
+        function pintarLineasOcupadas() {
+            const box = document.getElementById('lista-lineas-ocupadas');
+            const lineas = rondaData.lineas || {};
+            const filas = [];
+            for (let i = 1; i <= 15; i++) {
+                const cupos = (lineas[i] && lineas[i].cupos) || {};
+                Object.entries(cupos).forEach(([uid, info]) => {
+                    filas.push(`<div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                        <span class="truncate"><strong>Línea ${i}</strong> · ${info.nombre || uid} <span class="text-slate-500 font-mono">(${uid})</span></span>
+                        <button onclick="liberarLineaConReembolso(${i}, '${uid}')" class="bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 cursor-pointer">Liberar + Reembolso</button>
+                    </div>`);
+                });
+            }
+            box.innerHTML = filas.length ? filas.join('') : '<p class="text-slate-500">Sin líneas apartadas en esta ronda.</p>';
+        }
 
-                let colorEstado = "text-slate-400";
-                if (info.estado === "Reservado") colorEstado = "text-amber-400";
-                if (info.estado === "Pagado") colorEstado = "text-emerald-400";
+        async function liberarLineaConReembolso(lineaId, uid) {
+            const monto = Number(config.precioLinea) || 100;
+            if (!confirm(`¿Liberar Línea ${lineaId} de CI ${uid} y devolver ${monto}?`)) return;
+            const nombre = usuarios[uid]?.nombre || uid;
+            await db.ref(`expressRoom/rondas/${rondaId}/lineas/${lineaId}/cupos/${uid}`).remove();
+            await db.ref(`expressUsers/${uid}/saldo`).transaction(s => (s || 0) + monto);
+            await db.ref(`expressUsers/${uid}/movimientos`).push({
+                tipo: 'reembolso', monto, detalle: `Reembolso Línea ${lineaId} (${rondaId})`, ts: Date.now()
+            });
+            await db.ref('expressTransferenciasAdmin').push({
+                tipo: 'reembolso', userId: uid, nombre, monto, detalle: `Liberación Línea ${lineaId} (${rondaId})`, ts: Date.now()
+            });
+        }
 
-                let tarjetaHTML = `
-                    <div class="bg-slate-800 border ${info.marcas >= 5 ? 'border-emerald-500 alert-winner' : 'border-slate-700'} rounded-xl p-4 flex flex-col justify-between card-shadow relative">
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="text-3xl">${obj.icono}</span>
-                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 ${colorEstado}">${info.estado}</span>
-                            </div>
-                            <h3 class="font-bold text-base text-white">${obj.nombre}</h3>
-                            <p class="text-xs text-slate-400 mb-3">${info.jugadora ? 'Jugadora: ' + info.jugadora : 'Sin asignar'}</p>
-                        </div>
-                        
-                        <div>
-                            <div class="flex justify-center gap-1 mb-3 bg-slate-900/60 p-2 rounded-lg">
-                                ${estrellasHTML}
-                            </div>
-                            <div class="text-center text-xs text-slate-300 mb-3">Progreso: <strong class="text-pink-400">${info.marcas}/5</strong></div>
-                            
-                            <div class="flex flex-col gap-1.5">
-                                <button onclick="pedirAsignacion(${obj.id}, '${obj.nombre}')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1.5 rounded-lg text-xs transition">
-                                    ${info.estado === 'Disponible' ? 'Elegir Objeto' : 'Modificar'}
-                                </button>
-                                <!-- Botón exclusivo de liberación de Yune -->
-                                <button onclick="liberarObjetoAdmin(${obj.id})" class="w-full bg-slate-900 hover:bg-red-950 text-red-400 border border-red-900/50 py-1 rounded text-[11px] transition">
-                                    🗑️ Liberar (Admin)
-                                </button>
-                            </div>
-                        </div>
+        function pintarMovs() {
+            const box = document.getElementById('lista-movs');
+            const entradas = Object.entries(movs || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+            const pendientes = entradas.filter(([, m]) => m.estado === 'pendiente');
+            if (!pendientes.length) { box.innerHTML = '<p class="text-slate-500">Sin recargas ni retiros pendientes.</p>'; return; }
+            box.innerHTML = pendientes.map(([id, m]) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                    <div>
+                        <strong class="text-yellow-300 uppercase">${m.tipo}</strong> · ${m.nombre || m.userId} (CI ${m.userId}) · <strong>${Number(m.monto).toLocaleString()}</strong>
+                        ${m.ref ? `<span class="text-slate-400">· Ref: ${m.ref}</span>` : ''}
+                        ${m.pagoMovil ? `<span class="text-emerald-300">· PM: ${m.pagoMovil.banco} ${m.pagoMovil.telefono}</span>` : ''}
                     </div>
-                `;
-                contenedor.innerHTML += tarjetaHTML;
-            });
-
-            // Actualizar podio
-            actualizarPodio(ganadores);
+                    <div class="flex gap-1.5">
+                        <button onclick="resolverMov('${id}', true)" class="bg-emerald-600 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Aprobar</button>
+                        <button onclick="resolverMov('${id}', false)" class="bg-rose-800 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Rechazar</button>
+                    </div>
+                </div>`).join('');
         }
 
-        function actualizarPodio(ganadores) {
-            for (let i = 0; i < 4; i++) {
-                let span = document.getElementById(`podio-${i}`);
-                if (ganadores[i]) {
-                    span.innerText = `${ganadores[i].icono} ${ganadores[i].nombre} (${ganadores[i].jugadora || 'Ganador'})`;
-                    span.classList.add('text-emerald-400');
+        async function resolverMov(id, aprobar) {
+            const m = movs[id];
+            if (!m || m.estado !== 'pendiente') return;
+            await db.ref(`expressMovs/${id}/estado`).set(aprobar ? 'aprobado' : 'rechazado');
+            if (m.tipo === 'recarga' && aprobar) {
+                await db.ref(`expressUsers/${m.userId}/saldo`).transaction(s => (s || 0) + Number(m.monto || 0));
+                await db.ref(`expressUsers/${m.userId}/movimientos`).push({ tipo: 'recarga', monto: Number(m.monto), detalle: `Recarga Ref ${m.ref || ''}`, ts: Date.now() });
+                await db.ref('expressTransferenciasAdmin').push({
+                    tipo: 'recarga_aprobada', userId: m.userId, nombre: m.nombre || m.userId, monto: Number(m.monto),
+                    detalle: `Ref ${m.ref || 'N/A'}`, ts: Date.now()
+                });
+            }
+            if (m.tipo === 'retiro') {
+                if (aprobar) {
+                    await db.ref('expressTransferenciasAdmin').push({
+                        tipo: 'retiro_aprobado', userId: m.userId, nombre: m.nombre || m.userId, monto: Number(m.monto),
+                        detalle: m.pagoMovil ? `${m.pagoMovil.banco} ${m.pagoMovil.telefono}` : 'Retiro', ts: Date.now()
+                    });
                 } else {
-                    span.innerText = "Esperando...";
-                    span.classList.remove('text-emerald-400');
+                    await db.ref(`expressUsers/${m.userId}/saldo`).transaction(s => (s || 0) + Number(m.monto || 0));
+                    await db.ref(`expressUsers/${m.userId}/movimientos`).push({ tipo: 'reembolso', monto: Number(m.monto), detalle: 'Retiro rechazado', ts: Date.now() });
+                    await db.ref('expressTransferenciasAdmin').push({
+                        tipo: 'retiro_rechazado', userId: m.userId, nombre: m.nombre || m.userId, monto: Number(m.monto),
+                        detalle: 'Devuelto a billetera', ts: Date.now()
+                    });
                 }
             }
         }
 
-        // Acciones de Usuario (Elegir Objeto)
-        function pedirAsignacion(idObj, nombreObj) {
-            let nombreJugadora = prompt(`Indica tu nombre para apartar el objeto (${nombreObj}):`);
-            if (!nombreJugadora) return;
+        function pintarRegistroPremios() {
+            const box = document.getElementById('registro-premios');
+            const lista = Object.values(registroPremios || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+            if (!lista.length) { box.innerHTML = 'Sin premios registrados.'; return; }
+            box.innerHTML = lista.map(p => `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <strong class="text-yellow-300">${p.lugar}.ª #${p.lineaId}</strong> · ${p.nombre} <span class="font-mono text-slate-400">(${p.userId})</span>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>${p.rondaId} · ${fmtFechaVE(p.ts)}</span><strong class="text-emerald-400">+${Number(p.monto).toLocaleString()}</strong></div>
+            </div>`).join('');
+        }
 
-            let estadoSeleccionado = prompt("Escribe '1' si ya lo pagaste o '2' si solo lo vas a reservar:", "1");
-            let estado = estadoSeleccionado === "1" ? "Pagado" : "Reservado";
+        function pintarRegistroTransferencias() {
+            const box = document.getElementById('registro-transferencias');
+            const lista = Object.values(registroTransferencias || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+            if (!lista.length) { box.innerHTML = 'Sin transferencias registradas.'; return; }
+            box.innerHTML = lista.map(t => `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <strong class="text-emerald-300 uppercase">${t.tipo}</strong> · ${t.nombre} <span class="font-mono text-slate-400">(${t.userId})</span>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>${t.detalle || ''} · ${fmtFechaVE(t.ts)}</span><strong class="text-white">${Number(t.monto).toLocaleString()}</strong></div>
+            </div>`).join('');
+        }
 
-            db.ref('game_objetos/' + idObj).update({
-                estado: estado,
-                jugadora: nombreJugadora
+        function pintarRegistroRondas() {
+            const box = document.getElementById('registro-rondas');
+            const lista = Object.values(registroRondas || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 30);
+            if (!lista.length) { box.innerHTML = 'Sin rondas archivadas.'; return; }
+            box.innerHTML = lista.map(r => `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <strong class="text-purple-300">${r.rondaId}</strong> · ${r.totalBolas || 0} bolas · ${r.totalLineasOcupadas || 0} líneas
+                <div class="text-[10px] text-slate-400 mt-0.5">Ganadoras: ${(r.ganadorasOrden || []).join(', ') || '--'} · ${fmtFechaVE(r.ts)}</div>
+            </div>`).join('');
+        }
+
+        function pintarTickets() {
+            const box = document.getElementById('lista-tickets');
+            const entradas = Object.entries(tickets || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+            if (!entradas.length) { box.innerHTML = '<p class="text-slate-500">Sin tickets.</p>'; return; }
+            box.innerHTML = entradas.map(([id, t]) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                    <div>
+                        <strong class="text-pink-300">${t.nombre || t.userId}</strong> <span class="font-mono text-slate-400">(${t.userId})</span> · <span class="text-yellow-300">[${t.categoria || 'general'}]</span>
+                        <div class="text-slate-200 mt-0.5">${t.msg}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <span class="px-2 py-1 rounded bg-slate-800 text-[10px]">${t.estado || 'abierto'}</span>
+                        ${t.estado !== 'resuelto' ? `<button onclick="cerrarTicket('${id}')" class="bg-emerald-700 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Resolver</button>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+
+        function cerrarTicket(id) { db.ref(`expressSoporte/${id}/estado`).set('resuelto'); }
+
+        function pintarCuentas() {
+            const box = document.getElementById('lista-cuentas');
+            const q = (document.getElementById('buscar-cuenta')?.value || '').trim().toLowerCase();
+            const lista = Object.entries(usuarios || {}).filter(([uid, u]) =>
+                !q || uid.toLowerCase().includes(q) || String(u.nombre || '').toLowerCase().includes(q)
+            );
+            if (!lista.length) { box.innerHTML = '<p class="text-slate-500">No hay cuentas.</p>'; return; }
+            box.innerHTML = lista.map(([uid, u]) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                    <div>
+                        <strong class="text-white">${u.nombre || 'Sin nombre'}</strong> · <span class="font-mono text-slate-400">CI ${uid}</span> · Saldo: <strong class="text-emerald-400">${Number(u.saldo || 0).toLocaleString()}</strong>
+                        ${u.fechaNacimiento ? `<span class="text-slate-500">· Nac: ${u.fechaNacimiento}</span>` : ''}
+                    </div>
+                    <div class="flex gap-1.5 flex-wrap">
+                        <button onclick="verMovsUsuario('${uid}')" class="bg-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Movimientos</button>
+                        <button onclick="ajustarSaldo('${uid}')" class="bg-sky-700 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">+/- Saldo</button>
+                        <button onclick="borrarCuentaPrueba('${uid}')" class="bg-rose-800 hover:bg-rose-700 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Borrar cuenta</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function verMovsUsuario(uid) {
+            const u = usuarios[uid] || {};
+            const box = document.getElementById('visor-movs-usuario');
+            const lista = Object.values(u.movimientos || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            document.getElementById('visor-movs-titulo').innerText = `Movimientos · ${u.nombre || uid} (CI ${uid})`;
+            document.getElementById('visor-movs-lista').innerHTML = lista.length
+                ? lista.map(m => `<div class="flex justify-between border-b border-slate-900 pb-1"><span>${m.detalle || m.tipo} · ${fmtFechaVE(m.ts)}</span><strong class="text-emerald-300">${Number(m.monto || 0).toLocaleString()}</strong></div>`).join('')
+                : 'Sin movimientos registrados.';
+            box.classList.remove('hidden');
+        }
+
+        async function ajustarSaldo(uid) {
+            const delta = Number(prompt(`Sumar o restar saldo a CI ${uid} (ej: 500 o -100):`));
+            if (!delta) return;
+            const nombre = usuarios[uid]?.nombre || uid;
+            await db.ref(`expressUsers/${uid}/saldo`).transaction(s => Math.max(0, (s || 0) + delta));
+            await db.ref(`expressUsers/${uid}/movimientos`).push({ tipo: delta > 0 ? 'recarga' : 'compra', monto: Math.abs(delta), detalle: 'Ajuste admin', ts: Date.now() });
+            await db.ref('expressTransferenciasAdmin').push({
+                tipo: delta > 0 ? 'ajuste_sumar' : 'ajuste_restar', userId: uid, nombre, monto: Math.abs(delta),
+                detalle: 'Ajuste manual admin', ts: Date.now()
             });
         }
 
-        // Control de Administradora (Yune)
-        function pedirClaveAdmin() {
-            let clave = prompt("Introduce la clave de Administradora de Yune:");
-            if (clave === "1234" || clave === "yune2026") {
-                document.getElementById('panel-admin').classList.remove('hidden');
-                alert("¡Acceso concedido, Yune! Ya puedes registrar salidas o reiniciar.");
-            } else {
-                alert("Clave incorrecta.");
+        async function borrarCuentaPrueba(uid) {
+            if (!confirm(`¿Eliminar permanentemente la cuenta de prueba CI ${uid} para volver a registrarla?`)) return;
+            const u = usuarios[uid] || {};
+            if (u.pagoMovil?.banco && u.pagoMovil?.telefono) {
+                const llavePm = `${String(u.pagoMovil.banco).trim().toUpperCase()}_${String(u.pagoMovil.telefono).replace(/\D/g, '')}`;
+                await db.ref(`expressPagoMovilIndex/${llavePm}`).remove();
             }
+            await db.ref(`expressUsers/${uid}`).remove();
         }
-
-        function registrarSalidaAdmin() {
-            let idObj = document.getElementById('select-objeto-sorteo').value;
-            let refObj = db.ref('game_objetos/' + idObj);
-            
-            refObj.once('value', (snapshot) => {
-                let actual = snapshot.val().marcas || 0;
-                if (actual < 5) {
-                    refObj.update({ marcas: actual + 1 });
-                } else {
-                    alert("¡Este objeto ya llegó al límite de 5 marcas!");
-                }
-            });
-        }
-
-        function liberarObjetoAdmin(idObj) {
-            let clave = prompt("Introduce tu clave de Admin para liberar este objeto:");
-            if (clave === "1234" || clave === "yune2026") {
-                db.ref('game_objetos/' + idObj).update({
-                    marcas: 0,
-                    estado: "Disponible",
-                    jugadora: ""
-                });
-                alert("¡Objeto liberado con éxito!");
-            } else if (clave !== null) {
-                alert("Clave incorrecta.");
-            }
-        }
-
-        function reiniciarJuego() {
-            let clave = prompt("Introduce tu clave para reiniciar todo el juego:");
-            if (clave === "1234" || clave === "yune2026") {
-                let reinicializado = {};
-                listaObjetos.forEach(obj => {
-                    reinicializado[obj.id] = { marcas: 0, estado: "Disponible", jugadora: "" };
-                });
-                db.ref('game_objetos').set(reinicializado);
-                alert("¡Juego reiniciado desde cero!");
-            } else if (clave !== null) {
-                alert("Clave incorrecta.");
-            }
-        }
-
-        // Chat en Vivo sincronizado con Firebase
-        function enviarMensaje() {
-            let nombre = document.getElementById('chat-nombre').value.trim();
-            let texto = document.getElementById('chat-texto').value.trim();
-            if (!nombre || !texto) return;
-
-            db.ref('chat_objetos').push({
-                nombre: nombre,
-                texto: texto,
-                tiempo: Date.now()
-            });
-
-            document.getElementById('chat-texto').value = '';
-        }
-
-        db.ref('chat_objetos').limitToLast(20).on('value', (snapshot) => {
-            let contenedorChat = document.getElementById('chat-mensajes');
-            contenedorChat.innerHTML = '';
-            snapshot.forEach((child) => {
-                let msg = child.val();
-                contenedorChat.innerHTML += `<div><strong class="text-pink-400">${msg.nombre}:</strong> <span class="text-slate-200">${msg.texto}</span></div>`;
-            });
-            contenedorChat.scrollTop = contenedorChat.scrollHeight;
-        });
-
-        // Contador de conectadas en tiempo real
-        let miConexion = db.ref('conectadas_objetos').push();
-        miConexion.onDisconnect().remove();
-        miConexion.set(true);
-
-        db.ref('conectadas_objetos').on('value', (snapshot) => {
-            let total = snapshot.numChildren();
-            document.getElementById('contador-conectadas').innerText = total;
-        });
     </script>
 </body>
 </html>
