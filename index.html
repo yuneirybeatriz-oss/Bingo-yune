@@ -26,7 +26,7 @@
     <!-- ==========================================
          PANTALLA 1: REGISTRO / INICIO DE SESIÓN 24/7
          ========================================== -->
-    <section id="vista-auth" class="w-full max-w-md my-auto bg-slate-900 border border-pink-500/40 rounded-3xl p-6 flex flex-col gap-4 shadow-2xl">
+    <section id="vista-auth" class="w-full max-w-md my-auto bg-slate-900 border border-pink-500/40 rounded-3xl p-6 flex flex-col gap-3.5 shadow-2xl">
         <div class="text-center">
             <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-400 to-yellow-300 neon-glow">
                 Sala de Líneas Express
@@ -34,14 +34,51 @@
             <p class="text-xs text-slate-400 mt-1">En vivo desde las 6:00 PM VE (sin hora fija de cierre) · Registro y recargas 24/7</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl">
-            <button id="tab-login" onclick="cambiarTab('login')" class="py-2 rounded-xl text-xs font-bold bg-pink-600 text-white transition">Iniciar sesión</button>
-            <button id="tab-registro" onclick="cambiarTab('registro')" class="py-2 rounded-xl text-xs font-bold text-slate-400 transition">Crear cuenta</button>
+        <!-- REGLAS VISIBLES ANTES DE ENTRAR O REGISTRARSE -->
+        <div class="bg-slate-950 border border-yellow-400/40 rounded-2xl p-3 text-[11px] text-slate-300">
+            <div class="font-bold text-yellow-300 mb-1">📜 Reglas antes de entrar</div>
+            <ul class="list-disc pl-4 space-y-0.5">
+                <li><strong>En vivo:</strong> desde las 6:00 PM VE (hasta fin de rondas). Preventa y recargas 24/7.</li>
+                <li><strong>Tablero 1–15:</strong> <span class="text-emerald-400 font-bold">Verde + ➤</span> = tuyas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Negro</span> = libres.</li>
+                <li><strong>Premios:</strong> 4 líneas ganadoras en orden (1.ª a 4.ª).</li>
+                <li><strong>Pago Móvil:</strong> misma cédula del registro. <strong>Retiros:</strong> 8:00 AM – 11:30 PM VE.</li>
+                <li><strong>Soporte:</strong> liberación de líneas y cambios de cuenta por Soporte Técnico Interno.</li>
+            </ul>
         </div>
 
-        <div id="campo-nombre" class="hidden">
-            <label class="text-[11px] text-slate-400 block mb-1">Nombre y apellido</label>
-            <input id="auth-nombre" type="text" placeholder="Ej: Mariana Pérez" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl">
+            <button id="tab-login" onclick="cambiarTab('login')" class="py-2 rounded-xl text-xs font-bold bg-pink-600 text-white transition cursor-pointer">Iniciar sesión</button>
+            <button id="tab-registro" onclick="cambiarTab('registro')" class="py-2 rounded-xl text-xs font-bold text-slate-400 transition cursor-pointer">Crear cuenta</button>
+        </div>
+
+        <div id="campos-registro" class="hidden flex-col gap-2.5">
+            <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Nombre y apellido</label>
+                <input id="auth-nombre" type="text" placeholder="Ej: Mariana Pérez" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Fecha de nacimiento</label>
+                    <input id="auth-nacimiento" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Correo electrónico (opcional)</label>
+                    <input id="auth-correo" type="email" placeholder="correo@ejemplo.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+            </div>
+            <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Pregunta de seguridad</label>
+                <select id="auth-pregunta" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="¿Cuál es el apodo de tu infancia?">¿Cuál es el apodo de tu infancia?</option>
+                    <option value="¿En qué ciudad naciste?">¿En qué ciudad naciste?</option>
+                    <option value="¿Cómo se llama tu primera mascota?">¿Cómo se llama tu primera mascota?</option>
+                    <option value="¿Cuál es tu comida favorita?">¿Cuál es tu comida favorita?</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Respuesta de seguridad (para recuperar clave)</label>
+                <input id="auth-respuesta" type="text" placeholder="Escribe tu respuesta" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            </div>
         </div>
 
         <div>
@@ -58,19 +95,32 @@
             Entrar a la sala
         </button>
 
-        <p id="auth-error" class="text-xs text-rose-400 text-center min-h-[18px]"></p>
+        <div class="flex items-center justify-between text-[11px]">
+            <button type="button" onclick="toggleRecuperarClave()" class="text-yellow-300 hover:underline font-semibold cursor-pointer">
+                🔑 Recuperar contraseña
+            </button>
+            <span class="text-slate-500">Soporte 24/7</span>
+        </div>
 
-        <details class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300">
-            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas de la Sala</summary>
-            <ul class="list-disc pl-4 mt-2 space-y-1">
-                <li><strong>Horario en vivo:</strong> desde las 6:00 PM VE (hasta fin de rondas). Recargas y apartados en preventa disponibles.</li>
-                <li><strong>Tablero 1–15:</strong> <span class="text-emerald-400 font-bold">Verde + ➤</span> = tuyas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Negro</span> = libres.</li>
-                <li><strong>4 líneas ganadoras:</strong> se marcan en orden (1.ª, 2.ª, 3.ª y 4.ª).</li>
-                <li><strong>Liberación de líneas:</strong> se solicita por Soporte Técnico Interno.</li>
-                <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro.</li>
-                <li><strong>Retiros:</strong> 8:00 a. m. a 11:30 p. m. (VE).</li>
-            </ul>
-        </details>
+        <!-- PANEL RECUPERAR CONTRASEÑA -->
+        <div id="panel-recuperar" class="hidden bg-slate-950 border border-purple-500/40 rounded-2xl p-3.5 flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <strong class="text-xs text-pink-300">🔑 Recuperar contraseña</strong>
+                <button type="button" onclick="toggleRecuperarClave()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Cerrar</button>
+            </div>
+            <input id="rec-cedula" type="text" inputmode="numeric" placeholder="Tu número de cédula" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+            <input id="rec-nacimiento" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <p id="rec-pregunta-lbl" class="text-[11px] text-yellow-300 font-semibold hidden"></p>
+            <input id="rec-respuesta" type="text" placeholder="Respuesta de seguridad" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <input id="rec-nueva-clave" type="password" placeholder="Nueva clave (mín. 4 caracteres)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="restablecerClaveSeguridad()" class="bg-emerald-700 hover:bg-emerald-600 py-2 rounded-xl text-xs font-bold cursor-pointer">Restablecer aquí</button>
+                <button type="button" onclick="enviarSolicitudRecuperacionSoporte()" class="bg-purple-700 hover:bg-purple-600 py-2 rounded-xl text-xs font-bold cursor-pointer">Pedir a Soporte</button>
+            </div>
+            <p id="rec-estado" class="text-[11px] text-slate-300 min-h-[16px]"></p>
+        </div>
+
+        <p id="auth-error" class="text-xs text-rose-400 text-center min-h-[18px]"></p>
     </section>
 
     <!-- ==========================================
@@ -269,11 +319,92 @@
 
         function cambiarTab(tab) {
             modoAuth = tab;
-            document.getElementById('campo-nombre').classList.toggle('hidden', tab === 'login');
+            const reg = document.getElementById('campos-registro');
+            reg.classList.toggle('hidden', tab === 'login');
+            reg.classList.toggle('flex', tab === 'registro');
             document.getElementById('btn-auth').innerText = tab === 'login' ? 'Entrar a la sala' : 'Registrarme y entrar';
-            document.getElementById('tab-login').className = tab === 'login' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
-            document.getElementById('tab-registro').className = tab === 'registro' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
+            document.getElementById('tab-login').className = tab === 'login' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white cursor-pointer' : 'py-2 rounded-xl text-xs font-bold text-slate-400 cursor-pointer';
+            document.getElementById('tab-registro').className = tab === 'registro' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white cursor-pointer' : 'py-2 rounded-xl text-xs font-bold text-slate-400 cursor-pointer';
             document.getElementById('auth-error').innerText = '';
+        }
+
+        function normalizarRespuesta(txt) {
+            return String(txt || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function toggleRecuperarClave() {
+            const panel = document.getElementById('panel-recuperar');
+            panel.classList.toggle('hidden');
+            panel.classList.toggle('flex');
+            document.getElementById('rec-estado').innerText = '';
+            document.getElementById('rec-pregunta-lbl').classList.add('hidden');
+        }
+
+        async function consultarPreguntaSeguridad(cedula) {
+            const lbl = document.getElementById('rec-pregunta-lbl');
+            if (cedula.length < 6) return;
+            const snap = await db.ref(`expressUsers/${cedula}`).once('value');
+            if (snap.exists() && snap.val().preguntaSeguridad) {
+                lbl.innerText = `Pregunta: ${snap.val().preguntaSeguridad}`;
+                lbl.classList.remove('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const recCed = document.getElementById('rec-cedula');
+            if (recCed) recCed.addEventListener('blur', () => consultarPreguntaSeguridad(recCed.value.trim().replace(/\D/g, '')));
+        });
+
+        async function restablecerClaveSeguridad() {
+            const cedula = document.getElementById('rec-cedula').value.trim().replace(/\D/g, '');
+            const nac = document.getElementById('rec-nacimiento').value.trim();
+            const resp = normalizarRespuesta(document.getElementById('rec-respuesta').value);
+            const nueva = document.getElementById('rec-nueva-clave').value.trim();
+            const estado = document.getElementById('rec-estado');
+
+            if (cedula.length < 6 || !nac || !resp || nueva.length < 4) {
+                estado.innerHTML = '<span class="sub-rojo">Completa cédula, fecha, respuesta y nueva clave (mín. 4).</span>';
+                return;
+            }
+            const ref = db.ref(`expressUsers/${cedula}`);
+            const snap = await ref.once('value');
+            if (!snap.exists()) {
+                estado.innerHTML = '<span class="sub-rojo">No existe cuenta con esa cédula.</span>';
+                return;
+            }
+            const d = snap.val() || {};
+            await consultarPreguntaSeguridad(cedula);
+            if (!d.respuestaSeguridad) {
+                estado.innerHTML = '<span class="sub-rojo">Esta cuenta no tiene pregunta registrada. Usa "Pedir a Soporte".</span>';
+                return;
+            }
+            if (d.fechaNacimiento !== nac || normalizarRespuesta(d.respuestaSeguridad) !== resp) {
+                estado.innerHTML = '<span class="sub-rojo">La fecha o respuesta no coinciden.</span>';
+                return;
+            }
+            await ref.update({ pin: nueva, claveActualizadaEn: Date.now() });
+            estado.innerHTML = '<span class="sub-verde">✅ Contraseña actualizada. Ya puedes iniciar sesión.</span>';
+        }
+
+        async function enviarSolicitudRecuperacionSoporte() {
+            const cedula = document.getElementById('rec-cedula').value.trim().replace(/\D/g, '');
+            const nac = document.getElementById('rec-nacimiento').value.trim();
+            const estado = document.getElementById('rec-estado');
+            if (cedula.length < 6) {
+                estado.innerHTML = '<span class="sub-rojo">Ingresa tu cédula para enviar la solicitud.</span>';
+                return;
+            }
+            const snap = await db.ref(`expressUsers/${cedula}`).once('value');
+            const nombre = snap.exists() ? (snap.val().nombre || 'Jugadora') : 'Sin verificar';
+            await db.ref('expressSoporte').push({
+                userId: cedula,
+                nombre,
+                categoria: 'recuperar_clave',
+                msg: `Solicitud de recuperación de contraseña (CI ${cedula}, nac: ${nac || 'no indicada'}).`,
+                estado: 'abierto',
+                ts: Date.now()
+            });
+            estado.innerHTML = '<span class="sub-verde">📩 Solicitud enviada a Soporte Técnico Interno.</span>';
         }
 
         async function procesarAuth() {
@@ -292,9 +423,21 @@
 
             if (modoAuth === 'registro') {
                 const nombre = document.getElementById('auth-nombre').value.trim();
+                const fechaNacimiento = document.getElementById('auth-nacimiento').value.trim();
+                const correo = document.getElementById('auth-correo').value.trim();
+                const preguntaSeguridad = document.getElementById('auth-pregunta').value;
+                const respuestaSeguridad = document.getElementById('auth-respuesta').value.trim();
+
                 if (nombre.split(/\s+/).length < 2) { err.innerText = 'Escribe nombre y apellido.'; return; }
+                if (!fechaNacimiento) { err.innerText = 'Indica tu fecha de nacimiento.'; return; }
+                if (respuestaSeguridad.length < 2) { err.innerText = 'Escribe tu respuesta de seguridad.'; return; }
                 if (snap.exists()) { err.innerText = 'Esa cédula ya está registrada.'; return; }
-                await userRef.set({ nombre, cedula, pin, saldo: 0, creadoEn: Date.now() });
+
+                await userRef.set({
+                    nombre, cedula, fechaNacimiento, correo,
+                    preguntaSeguridad, respuestaSeguridad,
+                    pin, saldo: 0, creadoEn: Date.now()
+                });
                 usuario = { id: cedula, nombre, saldo: 0 };
             } else {
                 if (!snap.exists()) { err.innerText = 'Cédula no registrada.'; return; }
