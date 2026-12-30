@@ -66,7 +66,7 @@
                 <li><strong>Horario en vivo:</strong> desde las 6:00 PM VE (hasta fin de rondas). Recargas y apartados en preventa disponibles.</li>
                 <li><strong>Tablero 1–15:</strong> <span class="text-emerald-400 font-bold">Verde + ➤</span> = tuyas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Negro</span> = libres.</li>
                 <li><strong>4 líneas ganadoras:</strong> se marcan en orden (1.ª, 2.ª, 3.ª y 4.ª).</li>
-                <li><strong>Liberación de líneas:</strong> se solicita por Soporte Técnico Interno; la administración libera y devuelve saldo.</li>
+                <li><strong>Liberación de líneas y bajas:</strong> se solicitan por Soporte Técnico Interno.</li>
                 <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro.</li>
                 <li><strong>Retiros:</strong> 8:00 a. m. a 11:30 p. m. (VE).</li>
             </ul>
@@ -149,20 +149,20 @@
             </div>
         </section>
 
-        <!-- TABLERO CLÁSICO B-I-N-G-O (1 AL 75) POR COLUMNAS -->
-        <section class="bg-slate-900 border border-purple-500/30 rounded-2xl p-3 flex flex-col gap-2">
-            <div class="flex items-center justify-between text-[11px]">
-                <strong class="text-pink-300">🎱 Tablero B-I-N-G-O (1–75) · Sombrado en vivo</strong>
+        <!-- TABLERO CLÁSICO B-I-N-G-O (1 AL 75) COMPLETO SIN SCROLL -->
+        <section class="bg-slate-900 border border-purple-500/30 rounded-2xl p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] px-0.5">
+                <strong class="text-pink-300">🎱 Tablero B-I-N-G-O (1–75)</strong>
                 <span id="contador-bolas-75" class="text-slate-300 font-bold">0 / 75</span>
             </div>
-            <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-black">
-                <div class="py-1 rounded bg-blue-600 text-white">B</div>
-                <div class="py-1 rounded bg-red-600 text-white">I</div>
-                <div class="py-1 rounded bg-slate-200 text-slate-950">N</div>
-                <div class="py-1 rounded bg-emerald-600 text-white">G</div>
-                <div class="py-1 rounded bg-amber-400 text-slate-950">O</div>
+            <div class="grid grid-cols-5 gap-1 text-center text-[10px] sm:text-[11px] font-black">
+                <div class="py-0.5 rounded bg-blue-600 text-white">B</div>
+                <div class="py-0.5 rounded bg-red-600 text-white">I</div>
+                <div class="py-0.5 rounded bg-slate-200 text-slate-950">N</div>
+                <div class="py-0.5 rounded bg-emerald-600 text-white">G</div>
+                <div class="py-0.5 rounded bg-amber-400 text-slate-950">O</div>
             </div>
-            <div id="letrero-1-75" class="max-h-60 overflow-y-auto pr-0.5 space-y-1 text-[11px] font-bold text-center"></div>
+            <div id="letrero-1-75" class="space-y-0.5 text-[9px] sm:text-[10px] font-bold text-center"></div>
         </section>
 
         <!-- PODIO COMPACTO 4 GANADORAS -->
@@ -219,19 +219,21 @@
                     <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">🧾 Movimientos</span>
                     <div id="historial-movs" class="max-h-32 overflow-y-auto space-y-1 text-[11px] text-slate-300">Sin movimientos.</div>
                 </div>
-
-                <button onclick="eliminarMiCuenta()" class="bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 py-2 rounded-xl text-xs font-bold cursor-pointer">
-                    🗑️ Eliminar mi cuenta (saldo 0)
-                </button>
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
                 <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Técnico Interno</h3>
-                <p class="text-[10px] text-slate-400">¿Quieres liberar una línea apartada antes de cantar? Pídelo aquí; la administración la libera y te devuelve el saldo para luego retirar.</p>
-                <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito liberar mi línea apartada en la ronda activa y devolver el saldo a mi billetera.'"
-                    class="text-[11px] bg-slate-800 hover:bg-slate-700 text-yellow-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
-                    📝 Autollenar solicitud de liberación de línea
-                </button>
+                <p class="text-[10px] text-slate-400">¿Quieres liberar una línea apartada o cerrar tu cuenta? Solicítalo aquí; la administración lo atiende.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito liberar mi línea apartada en la ronda activa y devolver el saldo a mi billetera.'"
+                        class="text-[11px] bg-slate-800 hover:bg-slate-700 text-yellow-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
+                        📝 Liberar línea apartada
+                    </button>
+                    <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito cerrar o eliminar mi cuenta. Por favor revisar mi saldo y tickets pendientes.'"
+                        class="text-[11px] bg-slate-800 hover:bg-slate-700 text-rose-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
+                        🔒 Solicitar baja de cuenta
+                    </button>
+                </div>
                 <textarea id="ticket-txt" rows="3" placeholder="Escribe tu consulta o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></textarea>
                 <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold cursor-pointer">Enviar Ticket</button>
                 <div id="mis-tickets" class="max-h-48 overflow-y-auto space-y-1.5 text-[11px]"></div>
@@ -444,7 +446,7 @@
 
             db.ref(`expressUsers/${usuario.id}`).on('value', s => {
                 if (!sesionActiva) return;
-                if (!s.exists()) { sesionActiva = false; alert('Tu cuenta fue eliminada.'); location.reload(); return; }
+                if (!s.exists()) { sesionActiva = false; alert('Tu cuenta fue cerrada por administración.'); location.reload(); return; }
                 const d = s.val() || {};
                 if (d.bloqueada) { sesionActiva = false; alert('Cuenta suspendida.'); location.reload(); return; }
                 document.getElementById('lbl-saldo').innerText = (d.saldo || 0).toLocaleString();
@@ -536,11 +538,11 @@
             if (badge) badge.innerText = `${setB.size} / 75`;
 
             const rangos = [
-                { offset: 0,  activa: 'bg-blue-600 text-white shadow' },
-                { offset: 15, activa: 'bg-red-600 text-white shadow' },
-                { offset: 30, activa: 'bg-slate-200 text-slate-950 shadow' },
-                { offset: 45, activa: 'bg-emerald-600 text-white shadow' },
-                { offset: 60, activa: 'bg-amber-400 text-slate-950 shadow' }
+                { offset: 0,  activa: 'bg-blue-600 text-white' },
+                { offset: 15, activa: 'bg-red-600 text-white' },
+                { offset: 30, activa: 'bg-slate-200 text-slate-950' },
+                { offset: 45, activa: 'bg-emerald-600 text-white' },
+                { offset: 60, activa: 'bg-amber-400 text-slate-950' }
             ];
 
             let html = '';
@@ -555,11 +557,11 @@
                     const marcada = setB.has(n);
                     const esUltima = n === ultima;
                     const cls = esUltima
-                        ? 'bg-yellow-300 text-slate-950 ring-2 ring-white scale-[1.03]'
+                        ? 'bg-yellow-300 text-slate-950 ring-1 ring-white'
                         : marcada
                             ? `${r.activa} opacity-100`
-                            : 'bg-slate-950 text-slate-600 border border-slate-800/80 opacity-65';
-                    celdas += `<span class="py-1 rounded transition ${cls}">${n}</span>`;
+                            : 'bg-slate-950 text-slate-600 border border-slate-800/70 opacity-60';
+                    celdas += `<span class="py-0.5 leading-tight rounded ${cls}">${n}</span>`;
                 });
 
                 const marcaFila = posGan !== -1
@@ -568,7 +570,7 @@
                         ? 'border-emerald-500/70 bg-emerald-950/25'
                         : 'border-transparent';
 
-                html += `<div class="grid grid-cols-5 gap-1 p-0.5 rounded border ${marcaFila}">${celdas}</div>`;
+                html += `<div class="grid grid-cols-5 gap-1 px-0.5 rounded border ${marcaFila}">${celdas}</div>`;
             }
             grid.innerHTML = html;
         }
@@ -608,39 +610,27 @@
             const resumen = document.getElementById('resumen-ronda');
             if (!grid) return;
 
-            const setB = new Set(bolas);
             const maxCupos = rondaDobleActiva ? 2 : 1;
             const cerrada4 = ganadorasOrden.length >= 4;
             const puedeApartar = !salaCerrada || preventaAbierta;
             let ocupadas = 0;
-            const detalleMias = [];
+            const mias = [];
             let html = '';
 
             LINEAS_OFICIALES_1_15.forEach(base => {
                 const i = base.id;
                 const linea = catalogoLineas[i] || { id: i, nums: base.nums, cupos: {} };
-                const nums = (linea.nums && linea.nums.length === 5) ? linea.nums : base.nums;
                 const cupos = linea.cupos || {};
                 const cant = Object.keys(cupos).length;
                 const esMia = !!(usuario && cupos[usuario.id]);
                 const llena = cant >= maxCupos;
                 const posGan = ganadorasOrden.indexOf(i);
-                const hits = nums.filter(n => setB.has(n)).length;
-                const faltanNums = nums.filter(n => !setB.has(n));
 
                 if (esMia || llena) ocupadas++;
-                if (esMia) {
-                    if (posGan !== -1) {
-                        detalleMias.push(`<span class="sub-oro font-extrabold">Línea ${i} (${ORDINALES_GANADORA[posGan]})</span>`);
-                    } else if (faltanNums.length === 0) {
-                        detalleMias.push(`<span class="sub-oro font-extrabold">Línea ${i} (¡completa!)</span>`);
-                    } else {
-                        detalleMias.push(`<span class="sub-verde font-bold">Línea ${i} (faltan ${faltanNums.length}: ${faltanNums.join(', ')})</span>`);
-                    }
-                }
+                if (esMia) mias.push(i);
 
                 let estilo = 'bg-zinc-950 border-slate-700 text-slate-200 hover:border-pink-400';
-                let badge = `faltan ${faltanNums.length}`;
+                let badge = 'Libre';
                 let disabled = !puedeApartar || cerrada4 || llena || esMia;
 
                 if (posGan !== -1) {
@@ -649,7 +639,7 @@
                     disabled = true;
                 } else if (esMia) {
                     estilo = 'bg-emerald-700 border-emerald-300 text-white';
-                    badge = faltanNums.length === 0 ? '➤ ¡5/5!' : `➤ faltan ${faltanNums.length}`;
+                    badge = '➤ Tuya';
                     disabled = true;
                 } else if (llena) {
                     estilo = 'bg-rose-900/80 border-rose-500 text-rose-200';
@@ -668,8 +658,8 @@
             grid.innerHTML = html;
             if (resumen) resumen.innerText = `${ocupadas}/${TOTAL_LINEAS}`;
             if (letrero) {
-                letrero.innerHTML = detalleMias.length
-                    ? `Llevas ${detalleMias.join(' · ')}.`
+                letrero.innerHTML = mias.length
+                    ? `Llevas la línea <span class="sub-verde font-extrabold">${mias.join(', ')}</span>.`
                     : 'Llevas la línea: ninguna todavía.';
             }
         }
@@ -761,29 +751,14 @@
             });
         }
 
-        async function eliminarMiCuenta() {
-            if (!usuario) return;
-            const snap = await db.ref(`expressUsers/${usuario.id}`).once('value');
-            const data = snap.val() || {};
-            if ((data.saldo || 0) > 0) return alert('Deja tu saldo en 0 antes de eliminar.');
-            const tieneCupo = Object.values(todasLasRondas || {}).some(r => r && r.lineas && Object.values(r.lineas).some(l => l && l.cupos && l.cupos[usuario.id]));
-            if (tieneCupo) return alert('Tienes líneas agarradas en una ronda.');
-            if (!confirm('¿Eliminar tu cuenta?')) return;
-
-            if (data.pagoMovil?.banco && data.pagoMovil?.telefono) {
-                const llavePm = `${String(data.pagoMovil.banco).trim().toUpperCase()}_${String(data.pagoMovil.telefono).replace(/\D/g, '')}`;
-                const idxSnap = await db.ref(`expressPagoMovilIndex/${llavePm}`).once('value');
-                if (idxSnap.exists() && idxSnap.val()?.cedula === usuario.id) await db.ref(`expressPagoMovilIndex/${llavePm}`).remove();
-            }
-            sesionActiva = false;
-            await db.ref(`expressUsers/${usuario.id}`).remove();
-            location.reload();
-        }
-
         function enviarTicket() {
             const msg = document.getElementById('ticket-txt').value.trim();
             if (!msg) return;
-            const categoria = /liberar/i.test(msg) ? 'liberacion_linea' : 'general';
+            const categoria = /baja|eliminar|cerrar.*cuenta/i.test(msg)
+                ? 'baja_cuenta'
+                : /liberar/i.test(msg)
+                    ? 'liberacion_linea'
+                    : 'general';
             db.ref('expressSoporte').push({ userId: usuario.id, nombre: usuario.nombre, categoria, msg, estado: 'abierto', ts: Date.now() });
             document.getElementById('ticket-txt').value = '';
         }
