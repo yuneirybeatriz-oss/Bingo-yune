@@ -30,7 +30,7 @@
             <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-400 to-yellow-300 neon-glow">
                 Sala de Líneas Express
             </h1>
-            <p class="text-xs text-slate-400 mt-1">Registro y acceso 24/7 · Rondas en vivo 9:00 AM – 11:00 PM VE</p>
+            <p class="text-xs text-slate-400 mt-1">En vivo desde las 6:00 PM VE (sin hora fija de cierre) · Registro y recargas 24/7</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl">
@@ -62,11 +62,12 @@
         <details class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300">
             <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas de la Sala</summary>
             <ul class="list-disc pl-4 mt-2 space-y-1">
+                <li><strong>Horario en vivo:</strong> desde las 6:00 PM VE (hasta fin de rondas). Recargas y apartados en preventa disponibles.</li>
                 <li><strong>Tablero 1–15:</strong> <span class="text-emerald-400 font-bold">Verde + ➤</span> = tuyas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Negro</span> = libres.</li>
                 <li><strong>4 líneas ganadoras:</strong> se marcan en orden (1.ª, 2.ª, 3.ª y 4.ª).</li>
-                <li><strong>Sin crédito:</strong> solo con saldo aprobado en cartera.</li>
+                <li><strong>Liberación de líneas:</strong> se solicita por Soporte Técnico Interno; la administración libera y devuelve saldo.</li>
                 <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro.</li>
-                <li><strong>Retiros:</strong> 8:00 a. m. a 11:30 p. m. (VE) · Recargas: 24/7.</li>
+                <li><strong>Retiros:</strong> 8:00 a. m. a 11:30 p. m. (VE).</li>
             </ul>
         </details>
     </section>
@@ -79,7 +80,7 @@
         <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-purple-500/30 px-4 py-3 rounded-2xl">
             <div>
                 <h2 class="text-lg font-extrabold text-pink-400 leading-tight">Hola, <span id="lbl-nombre">Jugadora</span></h2>
-                <p class="text-[11px] text-slate-400">CI: <span id="lbl-control" class="font-mono"></span> · Línea: <strong id="lbl-precio-linea-top" class="text-emerald-300">100</strong></p>
+                <p class="text-[11px] text-slate-400">CI: <span id="lbl-control" class="font-mono"></span> · Línea: <strong id="lbl-precio-linea-top" class="text-emerald-300">100</strong> · En vivo 6:00 PM VE</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
                 <div class="bg-slate-950 border border-emerald-500/40 px-3 py-1 rounded-xl text-right">
@@ -114,8 +115,10 @@
             </div>
         </section>
 
+        <div id="banner-aviso-inicio" class="hidden bg-emerald-950/80 border border-emerald-400/70 text-emerald-200 rounded-xl p-2.5 text-xs text-center font-bold"></div>
+
         <div id="banner-espera-vivo" class="hidden bg-amber-950/60 border border-amber-500/40 text-amber-200 rounded-xl p-2.5 text-xs text-center font-semibold">
-            ⏳ Sala en pausa. Tu cuenta, recargas y soporte siguen activos.
+            ⏳ En espera del en vivo · Abre a las 6:00 PM VE. Puedes recargar tu billetera y apartar líneas desde ya.
         </div>
 
         <div id="banner-ronda-doble" class="hidden bg-gradient-to-r from-pink-950/90 via-purple-950/90 to-amber-950/90 border border-yellow-400/70 text-yellow-200 rounded-xl p-2.5 text-xs text-center font-bold">
@@ -127,7 +130,7 @@
             <div class="md:col-span-2 bg-slate-900 border border-pink-500/40 rounded-2xl p-3">
                 <div class="w-full aspect-video bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
                     <iframe id="player-iframe" src="" class="w-full h-full hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                    <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">🎥 Esperando transmisión en vivo...</p>
+                    <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">🎥 Esperando transmisión en vivo (desde las 6:00 PM VE)...</p>
                 </div>
             </div>
 
@@ -143,6 +146,15 @@
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- LETRERO DE BOLAS CANTADAS (1 AL 75) -->
+        <section class="bg-slate-900 border border-purple-500/30 rounded-2xl p-3.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-[11px]">
+                <strong class="text-pink-300">🎱 Letrero de Bolas (1–75)</strong>
+                <span id="contador-bolas-75" class="text-slate-300 font-bold">0 / 75</span>
+            </div>
+            <div id="letrero-1-75" class="grid grid-cols-15 gap-1 text-[10px] font-bold text-center"></div>
         </section>
 
         <!-- PODIO COMPACTO 4 GANADORAS -->
@@ -166,10 +178,8 @@
                 <span id="resumen-ronda" class="font-bold text-slate-300">0/15</span>
             </div>
 
-            <!-- Grilla compacta 1-15: toca una casilla negra para agarrarla -->
             <div id="tablero-compacto-1-15" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
 
-            <!-- Letrero corto pedido -->
             <div id="letrero-mis-lineas" class="bg-slate-950 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold">
                 Llevas la línea: ninguna todavía.
             </div>
@@ -209,6 +219,11 @@
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
                 <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Técnico Interno</h3>
+                <p class="text-[10px] text-slate-400">¿Quieres liberar una línea apartada antes de cantar? Pídelo aquí; la administración la libera y te devuelve el saldo para luego retirar.</p>
+                <button type="button" onclick="document.getElementById('ticket-txt').value='Solicito liberar mi línea apartada en la ronda activa y devolver el saldo a mi billetera.'"
+                    class="text-[11px] bg-slate-800 hover:bg-slate-700 text-yellow-300 py-1.5 px-2.5 rounded-lg font-semibold text-left cursor-pointer">
+                    📝 Autollenar solicitud de liberación de línea
+                </button>
                 <textarea id="ticket-txt" rows="3" placeholder="Escribe tu consulta o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></textarea>
                 <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold cursor-pointer">Enviar Ticket</button>
                 <div id="mis-tickets" class="max-h-48 overflow-y-auto space-y-1.5 text-[11px]"></div>
@@ -235,6 +250,8 @@
         let premiosConfig = { 1: 300, 2: 200, 3: 150, 4: 100 };
         let premiosPagadosRonda = {};
         let rondaDobleActiva = false;
+        let preventaAbierta = true;
+        let avisoInicio = '';
         let modoAuth = 'login';
         let usuario = null;
         let pagoMovilGuardado = null;
@@ -296,6 +313,38 @@
             await ref.set({ estado: 'activa', bolas: [], ganadorasOrden: [], lineas });
         }
 
+        function minutosVenezuela() {
+            const p = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', hour12: false
+            }).formatToParts(new Date());
+            return Number(p.find(x => x.type === 'hour').value) * 60 + Number(p.find(x => x.type === 'minute').value);
+        }
+
+        function actualizarAvisoHorarioSala() {
+            const banner = document.getElementById('banner-espera-vivo');
+            if (!banner) return;
+            const mins = minutosVenezuela();
+            const inicioVivo = 18 * 60; // 6:00 PM VE
+
+            if (salaCerrada) {
+                banner.classList.remove('hidden');
+                if (mins < inicioVivo) {
+                    const diff = inicioVivo - mins;
+                    const h = Math.floor(diff / 60);
+                    const m = diff % 60;
+                    banner.innerText = preventaAbierta
+                        ? `⏳ En espera del en vivo a las 6:00 PM VE (faltan ${h}h ${m}m). Ya puedes recargar y apartar líneas.`
+                        : `⏳ En espera del en vivo a las 6:00 PM VE (faltan ${h}h ${m}m). Ya puedes recargar tu billetera.`;
+                } else {
+                    banner.innerText = preventaAbierta
+                        ? '🛑 Sala cerrada por descanso o mantenimiento · Preventa abierta para apartar líneas.'
+                        : '🛑 Sala cerrada por descanso o mantenimiento. Tu cuenta, recargas y soporte siguen activos.';
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
         function pintarCartelPremios() {
             [1, 2, 3, 4].forEach(lugar => {
                 const el = document.getElementById(`premio-${lugar}`);
@@ -310,6 +359,7 @@
             bolas = ronda.bolas || [];
             ganadorasOrden = Array.isArray(ronda.ganadorasOrden) ? ronda.ganadorasOrden.slice(0, 4) : [];
             pintarBolas();
+            pintarLetrero1a75();
             pintarPodio4Lineas();
             pintarTableroCompacto();
         }
@@ -327,8 +377,22 @@
 
             db.ref('expressRoom/config/cerrada').on('value', s => {
                 salaCerrada = !!s.val();
-                document.getElementById('banner-espera-vivo').classList.toggle('hidden', !salaCerrada);
+                actualizarAvisoHorarioSala();
                 pintarTableroCompacto();
+            });
+
+            db.ref('expressRoom/config/preventaAbierta').on('value', s => {
+                preventaAbierta = s.val() !== false;
+                actualizarAvisoHorarioSala();
+                pintarTableroCompacto();
+            });
+
+            db.ref('expressRoom/config/avisoInicio').on('value', s => {
+                avisoInicio = s.val() || '';
+                const el = document.getElementById('banner-aviso-inicio');
+                if (!el) return;
+                el.textContent = avisoInicio;
+                el.classList.toggle('hidden', !avisoInicio);
             });
 
             db.ref('expressRoom/config/precioLinea').on('value', s => {
@@ -455,6 +519,28 @@
             }
         }
 
+        function pintarLetrero1a75() {
+            const grid = document.getElementById('letrero-1-75');
+            const badge = document.getElementById('contador-bolas-75');
+            if (!grid) return;
+            const setB = new Set(bolas);
+            const ultima = bolas[bolas.length - 1];
+            if (badge) badge.innerText = `${setB.size} / 75`;
+
+            let html = '';
+            for (let n = 1; n <= 75; n++) {
+                const marcada = setB.has(n);
+                const esUltima = n === ultima;
+                const cls = esUltima
+                    ? 'bg-yellow-400 text-slate-950 ring-2 ring-white'
+                    : marcada
+                        ? `${claseBola(n)} opacity-100`
+                        : 'bg-slate-950 text-slate-500 border border-slate-800/80';
+                html += `<span class="py-1 rounded ${cls}">${n}</span>`;
+            }
+            grid.innerHTML = html;
+        }
+
         function pintarPodio4Lineas() {
             const cont = document.getElementById('podio-4-lineas');
             const badge = document.getElementById('contador-ganadoras');
@@ -493,6 +579,7 @@
             const setB = new Set(bolas);
             const maxCupos = rondaDobleActiva ? 2 : 1;
             const cerrada4 = ganadorasOrden.length >= 4;
+            const puedeApartar = !salaCerrada || preventaAbierta;
             let ocupadas = 0;
             const mias = [];
             let html = '';
@@ -513,7 +600,7 @@
 
                 let estilo = 'bg-zinc-950 border-slate-700 text-slate-200 hover:border-pink-400';
                 let badge = `${hits}/5`;
-                let disabled = salaCerrada || cerrada4 || llena || esMia;
+                let disabled = !puedeApartar || cerrada4 || llena || esMia;
 
                 if (posGan !== -1) {
                     estilo = 'bg-yellow-400 border-yellow-200 text-slate-950';
@@ -547,7 +634,7 @@
         }
 
         async function agarrarLinea(lineaId) {
-            if (!usuario || salaCerrada || ganadorasOrden.length >= 4) return;
+            if (!usuario || (salaCerrada && !preventaAbierta) || ganadorasOrden.length >= 4) return;
             const maxCupos = rondaDobleActiva ? 2 : 1;
             const cupoRef = db.ref(`expressRoom/rondas/${rondaActivaId}/lineas/${lineaId}/cupos`);
             const snap = await cupoRef.once('value');
@@ -655,13 +742,15 @@
         function enviarTicket() {
             const msg = document.getElementById('ticket-txt').value.trim();
             if (!msg) return;
-            db.ref('expressSoporte').push({ userId: usuario.id, nombre: usuario.nombre, msg, estado: 'abierto', ts: Date.now() });
+            const categoria = /liberar/i.test(msg) ? 'liberacion_linea' : 'general';
+            db.ref('expressSoporte').push({ userId: usuario.id, nombre: usuario.nombre, categoria, msg, estado: 'abierto', ts: Date.now() });
             document.getElementById('ticket-txt').value = '';
         }
 
         setInterval(() => {
             const r = document.getElementById('reloj-ve');
             if (r) r.innerText = new Date().toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour12: true });
+            actualizarAvisoHorarioSala();
             const ok = estaEnHorarioRetiroVE();
             const btn = document.getElementById('btn-retiro');
             if (btn) {
