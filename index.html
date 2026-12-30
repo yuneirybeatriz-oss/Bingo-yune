@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sala de Líneas Express — Bingo Lineal Yune</title>
+    <title>Sala de Líneas Express</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Poppins', sans-serif; background: #0d0b14; color: #f8fafc; }
-        .neon-glow { text-shadow: 0 0 10px rgba(236, 72, 153, 0.7), 0 0 20px rgba(168, 85, 247, 0.45); }
+        .neon-glow { text-shadow: 0 0 12px rgba(236, 72, 153, 0.7), 0 0 24px rgba(168, 85, 247, 0.45); }
         .bola-b { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
         .bola-i { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
         .bola-n { background: linear-gradient(135deg, #f8fafc, #cbd5e1); color: #0f172a; }
@@ -18,140 +18,351 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
-<body class="min-h-screen flex flex-col items-center p-3 md:p-6" onclick="initAudio()">
-    <div class="w-full max-w-4xl flex flex-col gap-5">
+<body class="min-h-screen flex flex-col items-center p-3 md:p-6">
 
-        <!-- ENCABEZADO -->
-        <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-purple-500/30 p-4 rounded-2xl">
+    <!-- ==========================================
+         PANTALLA 1: REGISTRO / INICIO DE SESIÓN
+         ========================================== -->
+    <section id="vista-auth" class="w-full max-w-md my-auto bg-slate-900 border border-pink-500/40 rounded-3xl p-6 flex flex-col gap-4 shadow-2xl">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-400 to-yellow-300 neon-glow">
+                Sala de Líneas Express
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Regístrate o inicia sesión para entrar a la sala</p>
+        </div>
+
+        <div id="aviso-sala-cerrada" class="hidden bg-rose-950/70 border border-rose-500/50 text-rose-200 text-xs p-3 rounded-xl text-center font-semibold">
+            🔒 La sala se encuentra cerrada temporalmente. Intenta más tarde.
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl">
+            <button id="tab-login" onclick="cambiarTab('login')" class="py-2 rounded-xl text-xs font-bold bg-pink-600 text-white transition">Iniciar sesión</button>
+            <button id="tab-registro" onclick="cambiarTab('registro')" class="py-2 rounded-xl text-xs font-bold text-slate-400 transition">Crear cuenta</button>
+        </div>
+
+        <div id="campo-nombre" class="hidden">
+            <label class="text-[11px] text-slate-400 block mb-1">Apodo o nombre</label>
+            <input id="auth-nombre" type="text" placeholder="Ej: Mariana" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+        </div>
+
+        <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Número de control (cédula o teléfono)</label>
+            <input id="auth-control" type="text" placeholder="Ej: 12345678" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-mono">
+        </div>
+
+        <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Clave personal (mín. 4 caracteres)</label>
+            <input id="auth-pin" type="password" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+        </div>
+
+        <div id="campo-codigo-sala" class="hidden">
+            <label class="text-[11px] text-slate-400 block mb-1">Código de acceso de la sala</label>
+            <input id="auth-codigo" type="text" placeholder="Ej: EXPRESS2026" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase tracking-wider">
+        </div>
+
+        <button id="btn-auth" onclick="procesarAuth()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 font-bold text-sm shadow-lg cursor-pointer">
+            Entrar a la sala
+        </button>
+
+        <p id="auth-error" class="text-xs text-rose-400 text-center min-h-[18px]"></p>
+
+        <!-- Reglas rápidas en el inicio -->
+        <details class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300">
+            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Ver Reglas de la Sala antes de entrar</summary>
+            <ul class="list-disc pl-4 mt-2 space-y-1">
+                <li>Juego exclusivo de <strong>líneas (#1 al #15)</strong> con números del <strong>1 al 75</strong>.</li>
+                <li>Cada línea acepta hasta <strong>3 cupos</strong>: sencilla (1/3), doble (2/3) o triple (3/3).</li>
+                <li><strong>No se trabaja a crédito:</strong> debes tener saldo aprobado para agarrar líneas.</li>
+                <li><strong>Retiros:</strong> disponibles únicamente de <strong>11:00 p. m. a 7:59 a. m.</strong> (hora de Venezuela).</li>
+                <li>Cualquier duda o reclamo se atiende por el <strong>Soporte Interno</strong> dentro de la sala.</li>
+            </ul>
+        </details>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 2: SALA DEL JUGADOR
+         ========================================== -->
+    <main id="vista-sala" class="hidden w-full max-w-4xl flex-col gap-5 pb-8">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-purple-500/30 p-4 rounded-2xl">
             <div>
-                <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-400 to-yellow-300 neon-glow">
-                    Sala de Líneas Express
-                </h1>
-                <p class="text-xs text-slate-400">En vivo · Sin WhatsApp · Soporte anónimo · Retiros 11:00 PM – 7:59 AM (VE)</p>
+                <h2 class="text-xl font-extrabold text-pink-400">Hola, <span id="lbl-nombre">Jugadora</span></h2>
+                <p class="text-[11px] text-slate-400">Control ID: <span id="lbl-control" class="font-mono"></span></p>
             </div>
-            <div class="flex items-center gap-2 text-xs">
-                <span id="clock-ve" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-pink-300 font-bold">--:--:--</span>
-                <button onclick="toggleModoVista()" id="btn-modo-rol" class="bg-purple-600 hover:bg-purple-500 px-3 py-1.5 rounded-xl font-bold">Admin</button>
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="bg-slate-950 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-right">
+                    <span class="text-[9px] text-slate-400 uppercase block leading-none">Mi Saldo</span>
+                    <strong id="lbl-saldo" class="text-emerald-400 text-base">0</strong>
+                </div>
+                <span id="reloj-ve" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs text-yellow-300 font-bold">--:--:--</span>
+                <button onclick="toggleVoz()" id="btn-voz" class="bg-emerald-700 px-3 py-1.5 rounded-xl text-xs font-bold">🔊 Voz ON</button>
+                <button onclick="cerrarSesion()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">Salir</button>
             </div>
         </header>
 
-        <!-- REPRODUCTOR EN VIVO (ESPACIO RESERVADO) -->
-        <section class="bg-slate-900 border border-pink-500/40 rounded-2xl p-4 flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm font-bold text-yellow-300">🎥 Transmisión en Vivo del Bombo</h2>
-                <div class="flex gap-2 w-full md:w-auto">
-                    <input id="live-stream-url" type="url" placeholder="Pega aquí el enlace embed/vivo (prueba Glapper al final)" class="flex-1 md:w-72 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
-                    <button onclick="guardarEnlaceVivo()" class="bg-pink-600 px-3 py-1.5 rounded-xl text-xs font-bold">Cargar</button>
+        <!-- REGLAS DESPLEGABLES DENTRO DE LA SALA -->
+        <details class="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 text-xs text-slate-300">
+            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas del Juego y Horarios (toca para abrir)</summary>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-[11px]">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <strong class="text-pink-400 block mb-1">Cómo se juega</strong>
+                    Se juegan 15 líneas (#1 al #15) con números del 1 al 75. Gana la línea que complete primero sus 5 números según las bolas cantadas en vivo.
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <strong class="text-emerald-400 block mb-1">Líneas Sencillas, Dobles y Triples</strong>
+                    Cada línea tiene hasta 3 cupos (1/3 sencilla, 2/3 doble, 3/3 triple). Una misma jugadora solo puede tener 1 cupo por línea.
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <strong class="text-amber-300 block mb-1">Cartera y Retiros</strong>
+                    Recargas verificadas con referencia de Pago Móvil. No se otorga crédito. Los retiros se solicitan solo de <strong>11:00 p. m. a 7:59 a. m. (hora de Venezuela)</strong>.
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <strong class="text-sky-300 block mb-1">Soporte Técnico Interno</strong>
+                    Toda consulta, reclamo o reporte de pago se maneja directamente por el formulario de soporte dentro de esta misma pantalla.
                 </div>
             </div>
-            <div class="w-full aspect-video bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center">
-                <iframe id="live-iframe" src="" class="w-full h-full hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                <p id="live-placeholder" class="text-xs text-slate-400 px-4 text-center">Enlace en vivo pendiente de cargar. Mantén el encuadre solo en el bombo para cuidar tu anonimato.</p>
+        </details>
+
+        <!-- REPRODUCTOR EN VIVO DEL BOMBO -->
+        <section class="bg-slate-900 border border-pink-500/40 rounded-2xl p-4">
+            <h3 class="text-sm font-bold text-yellow-300 mb-2">🎥 Transmisión en Vivo del Bombo</h3>
+            <div class="w-full aspect-video bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+                <iframe id="player-iframe" src="" class="w-full h-full hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">Esperando inicio de transmisión en vivo...</p>
             </div>
         </section>
 
-        <!-- ACCESO RÁPIDO JUGADORA / CARTERA -->
-        <section id="panel-jugador" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex gap-2 flex-wrap">
-                        <input id="jugador-nombre" type="text" placeholder="Tu apodo" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                        <input id="jugador-id" type="text" placeholder="Cédula o control" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
-                        <button onclick="entrarJugador()" class="bg-gradient-to-r from-pink-600 to-purple-600 px-4 py-2 rounded-xl text-xs font-bold">Entrar</button>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-[10px] text-slate-400 block">Saldo</span>
-                        <strong id="saldo-jugador" class="text-emerald-400 text-lg">0</strong>
-                    </div>
+        <!-- BOLA ACTUAL E HISTORIAL -->
+        <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-[10px] text-yellow-300 font-bold uppercase tracking-wider block">Últimas bolas cantadas en vivo</span>
+                <div id="hist-bolas" class="flex gap-2 mt-2 flex-wrap min-h-[30px]">
+                    <span class="text-xs text-slate-500">Aún no han salido bolas.</span>
                 </div>
+            </div>
+            <div class="flex flex-col items-center">
+                <span class="text-[10px] text-slate-400 uppercase font-bold mb-1">Bola Actual</span>
+                <div id="bola-actual" class="w-20 h-20 rounded-full bg-yellow-400 text-slate-950 font-black text-3xl flex items-center justify-center shadow-lg">--</div>
+            </div>
+        </section>
 
-                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <div>
-                        <span class="text-[10px] text-yellow-300 uppercase font-bold block">Última bola cantada</span>
-                        <div id="historial-bolas" class="flex gap-1.5 mt-1 flex-wrap"></div>
-                    </div>
-                    <div id="bola-actual" class="w-16 h-16 rounded-full bg-yellow-400 text-slate-950 font-black text-2xl flex items-center justify-center">--</div>
+        <!-- LETRERO DE LÍNEAS (1-15), AGARRADAS, DOBLES Y TRIPLES -->
+        <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-yellow-300">📋 Líneas de la Sala (#1 al #15 · Números 1–75)</h3>
+                    <p class="text-[11px] text-slate-400">Valor por cupo: <strong id="lbl-precio-linea" class="text-emerald-300">100</strong> · Hasta 3 cupos por línea (sencilla, doble o triple)</p>
                 </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="comprarLinea()" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 rounded-xl text-xs font-bold">+ Comprar Línea (5 nums)</button>
-                    <button onclick="toggleVoz()" id="btn-voz" class="bg-slate-800 border border-slate-700 px-3 py-2.5 rounded-xl text-xs font-bold">🔊 Voz ON</button>
+                <div id="resumen-cupos" class="text-[11px] font-bold text-emerald-300 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+                    Dobles disp.: 15 · Triples disp.: 15
                 </div>
-
-                <div id="mis-lineas" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1"></div>
             </div>
 
-            <!-- CARTERA + SOPORTE INTERNO -->
+            <!-- LETRERO DE LÍNEAS YA AGARRADAS -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <span class="text-[10px] uppercase font-bold text-pink-400 block mb-1.5">🔒 Líneas ya agarradas</span>
+                <div id="letrero-agarradas" class="flex flex-wrap gap-1.5 text-xs text-slate-400">
+                    Ninguna línea agarrada todavía.
+                </div>
+            </div>
+
+            <!-- CUADRÍCULA DE LAS 15 LÍNEAS -->
+            <div id="grid-lineas-1-15" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </section>
+
+        <!-- MIS LÍNEAS EN JUEGO -->
+        <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col gap-3">
+            <h3 class="text-sm font-bold text-emerald-400">⭐ Mis Líneas en esta Ronda</h3>
+            <div id="mis-lineas" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-400">
+                Aún no has agarrado ninguna línea.
+            </div>
+        </section>
+
+        <!-- CARTERA Y SOPORTE INTERNO -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-                <h3 class="text-sm font-bold text-emerald-400">💳 Cartera (Sin Crédito)</h3>
-                <input id="monto-mov" type="number" min="1" placeholder="Monto" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                <input id="ref-pago" type="text" placeholder="Referencia Pago Móvil (recarga)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <h3 class="text-sm font-bold text-emerald-400">💳 Mi Cartera (Sin Crédito)</h3>
+                <input id="mov-monto" type="number" min="1" placeholder="Monto" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <input id="mov-ref" type="text" placeholder="Referencia Pago Móvil (para recargas)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="solicitarRecarga()" class="bg-sky-600 py-2 rounded-xl text-xs font-bold">Recargar</button>
-                    <button id="btn-retirar" onclick="solicitarRetiro()" class="bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold">Retirar</button>
+                    <button onclick="pedirRecarga()" class="bg-sky-600 hover:bg-sky-500 py-2 rounded-xl text-xs font-bold">Solicitar Recarga</button>
+                    <button id="btn-retiro" onclick="pedirRetiro()" class="bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold">Solicitar Retiro</button>
                 </div>
-                <p id="estado-horario-retiro" class="text-[11px] text-slate-400"></p>
+                <p id="msg-retiro" class="text-[11px] text-slate-400"></p>
+            </div>
 
-                <hr class="border-slate-800">
-                <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Interno</h3>
-                <textarea id="soporte-msg" rows="2" placeholder="Escribe tu consulta o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-white"></textarea>
-                <button onclick="enviarSoporte()" class="bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-xs font-bold">Enviar Ticket</button>
-                <div id="soporte-lista" class="max-h-28 overflow-y-auto text-[11px] space-y-1.5"></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+                <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Técnico Interno</h3>
+                <textarea id="ticket-txt" rows="2" placeholder="Escribe tu consulta, reclamo o duda..." class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-white"></textarea>
+                <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold">Enviar Ticket</button>
+                <div id="mis-tickets" class="max-h-32 overflow-y-auto space-y-1.5 text-[11px]"></div>
             </div>
         </section>
 
-        <!-- PANEL ADMIN (SOLO LÍNEAS) -->
-        <section id="panel-admin" class="hidden bg-slate-900 border border-yellow-500/40 rounded-2xl p-4 flex-col gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-lg font-bold text-yellow-300">🎛️ Control Admin — Sala de Líneas</h2>
-                <div class="flex gap-2 flex-wrap">
-                    <input id="bola-manual" type="number" min="1" max="75" placeholder="Bola 1-75" class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                    <button onclick="cantarBolaAdmin()" class="bg-pink-600 px-4 py-2 rounded-xl text-xs font-bold">Cantar Bola</button>
-                    <button onclick="nuevaRondaAdmin()" class="bg-red-600/80 px-4 py-2 rounded-xl text-xs font-bold">Nueva Ronda</button>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <h3 class="text-xs font-bold text-emerald-400 mb-2">Solicitudes de Recarga / Retiro</h3>
-                    <div id="admin-movs" class="space-y-2 text-xs max-h-48 overflow-y-auto"></div>
-                </div>
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <h3 class="text-xs font-bold text-pink-400 mb-2">Tickets de Soporte</h3>
-                    <div id="admin-tickets" class="space-y-2 text-xs max-h-48 overflow-y-auto"></div>
-                </div>
-            </div>
-        </section>
-    </div>
+    </main>
 
     <script>
         const firebaseConfig = { databaseURL: "https://bingo-lineal-yune-default-rtdb.firebaseio.com/" };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        const PRECIO_LINEA = 100;
+        const TOTAL_LINEAS = 15;
+        const MAX_CUPOS_POR_LINEA = 3;
+        let precioLinea = 100;
+        let modoAuth = 'login';
+        let usuario = null;
+        let bolas = [];
+        let catalogoLineas = {};
         let vozActiva = true;
-        let audioCtx = null;
-        let jugador = { nombre: '', id: '' };
-        let bolasCantadas = [];
         let ultimaVozCount = 0;
 
-        function initAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+        // Verificar si la sala está abierta desde el inicio
+        db.ref('expressRoom/config/cerrada').on('value', s => {
+            const cerrada = !!s.val();
+            const aviso = document.getElementById('aviso-sala-cerrada');
+            if (aviso) aviso.classList.toggle('hidden', !cerrada);
+        });
+
+        function cambiarTab(tab) {
+            modoAuth = tab;
+            document.getElementById('campo-nombre').classList.toggle('hidden', tab === 'login');
+            document.getElementById('campo-codigo-sala').classList.toggle('hidden', tab === 'login');
+            document.getElementById('btn-auth').innerText = tab === 'login' ? 'Entrar a la sala' : 'Registrarme y entrar';
+            document.getElementById('tab-login').className = tab === 'login' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
+            document.getElementById('tab-registro').className = tab === 'registro' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
+            document.getElementById('auth-error').innerText = '';
         }
 
-        function toggleVoz() {
-            vozActiva = !vozActiva;
-            document.getElementById('btn-voz').innerText = vozActiva ? '🔊 Voz ON' : '🔇 Voz OFF';
+        async function procesarAuth() {
+            const control = document.getElementById('auth-control').value.trim().replace(/[.#$\/\[\]]/g, '_');
+            const pin = document.getElementById('auth-pin').value.trim();
+            const err = document.getElementById('auth-error');
+            err.innerText = '';
+
+            if (!control || pin.length < 4) {
+                err.innerText = 'Completa tu número de control y clave (mín. 4 caracteres).';
+                return;
+            }
+
+            const salaSnap = await db.ref('expressRoom/config').once('value');
+            const cfg = salaSnap.val() || { cerrada: false, codigoSala: 'EXPRESS2026', precioLinea: 100 };
+            if (cfg.cerrada) {
+                err.innerText = 'La sala está cerrada por administración.';
+                return;
+            }
+
+            const userRef = db.ref(`expressUsers/${control}`);
+            const snap = await userRef.once('value');
+
+            if (modoAuth === 'registro') {
+                const nombre = document.getElementById('auth-nombre').value.trim();
+                const codigo = document.getElementById('auth-codigo').value.trim().toUpperCase();
+                if (!nombre) { err.innerText = 'Escribe tu apodo o nombre.'; return; }
+                if (codigo !== (cfg.codigoSala || 'EXPRESS2026').toUpperCase()) {
+                    err.innerText = 'Código de sala incorrecto.';
+                    return;
+                }
+                if (snap.exists()) {
+                    err.innerText = 'Ese número de control ya está registrado. Cambia a "Iniciar sesión".';
+                    return;
+                }
+                await userRef.set({ nombre, pin, saldo: 0, creadoEn: Date.now() });
+                usuario = { id: control, nombre, saldo: 0 };
+            } else {
+                if (!snap.exists()) {
+                    err.innerText = 'Cuenta no encontrada. Ve a "Crear cuenta".';
+                    return;
+                }
+                const data = snap.val();
+                if (data.pin !== pin) {
+                    err.innerText = 'Clave incorrecta.';
+                    return;
+                }
+                usuario = { id: control, nombre: data.nombre, saldo: data.saldo || 0 };
+            }
+
+            abrirSala();
         }
 
-        function hablar(texto) {
-            if (!vozActiva || !('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(texto);
-            u.lang = 'es-VE';
-            window.speechSynthesis.speak(u);
+        function generarLineaUnica(usadosSet) {
+            const pool = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !usadosSet.has(n));
+            const nums = [];
+            while (nums.length < 5 && pool.length) {
+                nums.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+            }
+            nums.sort((a, b) => a - b);
+            nums.forEach(n => usadosSet.add(n));
+            return nums;
         }
+
+        async function asegurarCatalogo15Lineas() {
+            const snap = await db.ref('expressRoom/catalogoLineas').once('value');
+            if (snap.exists()) return;
+            const usados = new Set();
+            const base = {};
+            for (let i = 1; i <= TOTAL_LINEAS; i++) {
+                base[i] = { id: i, nums: generarLineaUnica(usados), cupos: {} };
+            }
+            await db.ref('expressRoom/catalogoLineas').set(base);
+        }
+
+        function abrirSala() {
+            document.getElementById('vista-auth').classList.add('hidden');
+            const sala = document.getElementById('vista-sala');
+            sala.classList.remove('hidden');
+            sala.classList.add('flex');
+            document.getElementById('lbl-nombre').innerText = usuario.nombre;
+            document.getElementById('lbl-control').innerText = usuario.id;
+
+            asegurarCatalogo15Lineas();
+
+            db.ref('expressRoom/config/precioLinea').on('value', s => {
+                precioLinea = Number(s.val()) || 100;
+                document.getElementById('lbl-precio-linea').innerText = precioLinea.toLocaleString();
+            });
+
+            db.ref(`expressUsers/${usuario.id}/saldo`).on('value', s => {
+                document.getElementById('lbl-saldo').innerText = (s.val() || 0).toLocaleString();
+            });
+
+            db.ref('expressRoom/streamUrl').on('value', s => {
+                const url = s.val();
+                const iframe = document.getElementById('player-iframe');
+                const noS = document.getElementById('player-no-stream');
+                if (url) {
+                    iframe.src = url;
+                    iframe.classList.remove('hidden');
+                    noS.classList.add('hidden');
+                }
+            });
+
+            db.ref('expressRoom/bolas').on('value', s => {
+                bolas = s.val() || [];
+                pintarBolas();
+                pintarLetrerosLineas();
+                pintarMisLineas();
+            });
+
+            db.ref('expressRoom/catalogoLineas').on('value', s => {
+                catalogoLineas = s.val() || {};
+                pintarLetrerosLineas();
+                pintarMisLineas();
+            });
+
+            db.ref('expressSoporte').on('value', s => {
+                const cont = document.getElementById('mis-tickets');
+                cont.innerHTML = '';
+                s.forEach(ch => {
+                    const t = ch.val();
+                    if (t.userId === usuario.id) {
+                        cont.innerHTML += `<div class="bg-slate-950 p-2 rounded-lg border border-slate-800">${t.msg} <span class="text-yellow-300 font-bold">[${t.estado || 'abierto'}]</span></div>`;
+                    }
+                });
+            });
+        }
+
+        function cerrarSesion() { location.reload(); }
 
         function claseBola(n) {
             if (n <= 15) return 'bola-b';
@@ -161,217 +372,190 @@
             return 'bola-o';
         }
 
+        function toggleVoz() {
+            vozActiva = !vozActiva;
+            const btn = document.getElementById('btn-voz');
+            btn.innerText = vozActiva ? '🔊 Voz ON' : '🔇 Voz OFF';
+            btn.className = vozActiva ? 'bg-emerald-700 px-3 py-1.5 rounded-xl text-xs font-bold' : 'bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold';
+        }
+
+        function pintarBolas() {
+            const ultima = bolas[bolas.length - 1];
+            const el = document.getElementById('bola-actual');
+            el.innerText = ultima ?? '--';
+            el.className = `w-20 h-20 rounded-full font-black text-3xl flex items-center justify-center shadow-lg ${ultima ? claseBola(ultima) : 'bg-yellow-400 text-slate-950'}`;
+
+            const hist = document.getElementById('hist-bolas');
+            if (bolas.length === 0) {
+                hist.innerHTML = '<span class="text-xs text-slate-500">Aún no han salido bolas.</span>';
+            } else {
+                hist.innerHTML = bolas.slice(-8).reverse()
+                    .map(n => `<span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center ${claseBola(n)}">${n}</span>`).join('');
+            }
+
+            if (vozActiva && 'speechSynthesis' in window && bolas.length > ultimaVozCount && ultima) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(`Número ${ultima}`);
+                u.lang = 'es-VE';
+                window.speechSynthesis.speak(u);
+                ultimaVozCount = bolas.length;
+            }
+        }
+
+        function etiquetaModo(cant) {
+            if (cant >= 3) return 'TRIPLE (3/3)';
+            if (cant === 2) return 'DOBLE (2/3)';
+            if (cant === 1) return 'SENCILLA (1/3)';
+            return 'LIBRE (0/3)';
+        }
+
+        function pintarLetrerosLineas() {
+            const grid = document.getElementById('grid-lineas-1-15');
+            const agarradasEl = document.getElementById('letrero-agarradas');
+            const resumenEl = document.getElementById('resumen-cupos');
+            if (!grid || !agarradasEl) return;
+
+            const setB = new Set(bolas);
+            let agarradasHTML = '';
+            let gridHTML = '';
+            let dispDoble = 0;
+            let dispTriple = 0;
+
+            for (let i = 1; i <= TOTAL_LINEAS; i++) {
+                const linea = catalogoLineas[i] || { id: i, nums: [], cupos: {} };
+                const cupos = linea.cupos || {};
+                const cant = Object.keys(cupos).length;
+                const llena = cant >= MAX_CUPOS_POR_LINEA;
+                const yaLaTengo = !!(usuario && cupos[usuario.id]);
+
+                if (cant < 2) dispDoble++;
+                if (cant < 3) dispTriple++;
+
+                if (cant > 0) {
+                    agarradasHTML += `<span class="bg-pink-950/70 border border-pink-500/40 text-pink-200 px-2.5 py-1 rounded-lg font-semibold">#${i} · ${etiquetaModo(cant)}</span>`;
+                }
+
+                gridHTML += `
+                    <div class="bg-slate-950 border ${yaLaTengo ? 'border-emerald-400' : llena ? 'border-slate-700 opacity-75' : 'border-purple-500/30'} rounded-xl p-2.5 flex flex-col gap-2">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <strong class="text-yellow-300">Línea #${i}</strong>
+                            <span class="font-bold ${llena ? 'text-rose-400' : 'text-emerald-400'}">${etiquetaModo(cant)}</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1 text-[11px] font-bold text-center">
+                            ${(linea.nums || []).map(n => `<span class="py-1 rounded ${setB.has(n) ? 'bg-pink-600 text-white' : 'bg-slate-900 text-slate-300'}">${n}</span>`).join('')}
+                        </div>
+                        <button
+                            ${llena || yaLaTengo ? 'disabled' : ''}
+                            onclick="agarrarLinea(${i})"
+                            class="w-full py-1.5 rounded-lg text-[11px] font-bold ${yaLaTengo ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' : llena ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'}">
+                            ${yaLaTengo ? '✅ Ya la tienes' : llena ? 'Agotada (Triple)' : cant === 0 ? 'Agarrar Sencilla' : cant === 1 ? 'Hacer Doble' : 'Hacer Triple'}
+                        </button>
+                    </div>`;
+            }
+
+            resumenEl.innerText = `Dobles disp.: ${dispDoble} · Triples disp.: ${dispTriple}`;
+            agarradasEl.innerHTML = agarradasHTML || 'Ninguna línea agarrada todavía.';
+            grid.innerHTML = gridHTML;
+        }
+
+        function pintarMisLineas() {
+            const cont = document.getElementById('mis-lineas');
+            if (!cont || !usuario) return;
+            const setB = new Set(bolas);
+            let html = '';
+
+            for (let i = 1; i <= TOTAL_LINEAS; i++) {
+                const linea = catalogoLineas[i];
+                if (!linea || !linea.cupos || !linea.cupos[usuario.id]) continue;
+                const nums = linea.nums || [];
+                const hits = nums.filter(n => setB.has(n)).length;
+                const gano = hits === 5;
+                const cant = Object.keys(linea.cupos).length;
+
+                html += `
+                    <div class="bg-slate-950 border ${gano ? 'border-emerald-400' : 'border-slate-800'} rounded-xl p-3">
+                        <div class="flex justify-between text-[11px] mb-2">
+                            <span class="font-bold text-pink-300">Línea #${i} · ${etiquetaModo(cant)}</span>
+                            <span class="${gano ? 'text-emerald-400 font-extrabold' : 'text-slate-400'}">${gano ? '🎉 ¡LÍNEA!' : hits + '/5'}</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1 text-center text-xs font-bold">
+                            ${nums.map(n => `<div class="py-1.5 rounded ${setB.has(n) ? 'bg-pink-600 text-white' : 'bg-slate-800 text-slate-300'}">${n}</div>`).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            cont.innerHTML = html || 'Aún no has agarrado ninguna línea.';
+        }
+
+        async function agarrarLinea(lineaId) {
+            if (!usuario) return;
+            const cupoRef = db.ref(`expressRoom/catalogoLineas/${lineaId}/cupos`);
+            const snap = await cupoRef.once('value');
+            const cupos = snap.val() || {};
+            if (Object.keys(cupos).length >= MAX_CUPOS_POR_LINEA) return alert('Esa línea ya está triple (3/3).');
+            if (cupos[usuario.id]) return alert('Ya tienes un cupo en esta línea.');
+
+            db.ref(`expressUsers/${usuario.id}/saldo`).transaction(s => {
+                if ((s || 0) < precioLinea) return;
+                return (s || 0) - precioLinea;
+            }, async (err, ok) => {
+                if (!ok) return alert('Saldo insuficiente para agarrar esta línea.');
+                await cupoRef.child(usuario.id).set({ nombre: usuario.nombre, ts: Date.now() });
+            });
+        }
+
+        function pedirRecarga() {
+            const monto = Number(document.getElementById('mov-monto').value);
+            const ref = document.getElementById('mov-ref').value.trim();
+            if (!monto || monto <= 0 || !ref) return alert('Indica el monto y la referencia del Pago Móvil.');
+            db.ref('expressMovs').push({ userId: usuario.id, nombre: usuario.nombre, tipo: 'recarga', monto, ref, estado: 'pendiente', ts: Date.now() });
+            document.getElementById('mov-monto').value = '';
+            document.getElementById('mov-ref').value = '';
+            alert('Solicitud de recarga enviada. Pronto se reflejará en tu saldo.');
+        }
+
         function estaEnHorarioRetiroVE() {
-            const parts = new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'America/Caracas',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
-            }).formatToParts(new Date());
-            const h = Number(parts.find(p => p.type === 'hour').value);
-            const m = Number(parts.find(p => p.type === 'minute').value);
-            const mins = h * 60 + m;
+            const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+            const mins = Number(p.find(x => x.type === 'hour').value) * 60 + Number(p.find(x => x.type === 'minute').value);
             return mins >= 23 * 60 || mins <= 7 * 60 + 59;
         }
 
-        function actualizarRelojYRetiro() {
-            document.getElementById('clock-ve').innerText =
-                new Date().toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour12: true }) + ' VE';
-            const habilitado = estaEnHorarioRetiroVE();
-            const btn = document.getElementById('btn-retirar');
-            const txt = document.getElementById('estado-horario-retiro');
-            btn.disabled = !habilitado;
-            btn.className = habilitado
-                ? 'bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold cursor-pointer'
-                : 'bg-slate-800 text-slate-500 py-2 rounded-xl text-xs font-bold cursor-not-allowed';
-            txt.innerText = habilitado
-                ? '✅ Retiros habilitados ahora (11:00 PM – 7:59 AM VE).'
-                : '🔒 Retiros cerrados (solo 11:00 PM – 7:59 AM VE).';
-        }
-
-        function toggleModoVista() {
-            const adminEl = document.getElementById('panel-admin');
-            const esOculto = adminEl.classList.contains('hidden');
-            if (esOculto) {
-                const clave = prompt('Clave de administradora:');
-                if (clave !== 'June 2026') return alert('Clave incorrecta');
-                adminEl.classList.remove('hidden');
-                adminEl.classList.add('flex');
-                document.getElementById('btn-modo-rol').innerText = 'Ver Sala';
-            } else {
-                adminEl.classList.add('hidden');
-                adminEl.classList.remove('flex');
-                document.getElementById('btn-modo-rol').innerText = 'Admin';
-            }
-        }
-
-        function guardarEnlaceVivo() {
-            const url = document.getElementById('live-stream-url').value.trim();
-            if (!url) return;
-            db.ref('expressRoom/streamUrl').set(url);
-        }
-
-        function entrarJugador() {
-            const nombre = document.getElementById('jugador-nombre').value.trim();
-            const id = document.getElementById('jugador-id').value.trim().replace(/[.#$\/\[\]]/g, '_');
-            if (!nombre || !id) return alert('Completa tu apodo y control.');
-            jugador = { nombre, id };
-            db.ref(`expressUsers/${id}`).once('value', s => {
-                if (!s.exists()) db.ref(`expressUsers/${id}`).set({ nombre, saldo: 0 });
-                escucharJugador();
-            });
-        }
-
-        function escucharJugador() {
-            db.ref(`expressUsers/${jugador.id}`).on('value', s => {
-                const d = s.val() || { saldo: 0 };
-                document.getElementById('saldo-jugador').innerText = (d.saldo || 0).toLocaleString();
-            });
-            db.ref('expressRoom/lineas').on('value', s => {
-                const data = s.val() || {};
-                const setB = new Set(bolasCantadas);
-                const cont = document.getElementById('mis-lineas');
-                cont.innerHTML = '';
-                Object.values(data).filter(l => l.ownerId === jugador.id).forEach((l, idx) => {
-                    const hits = l.nums.filter(n => setB.has(n)).length;
-                    const gano = hits === 5;
-                    cont.innerHTML += `
-                        <div class="bg-slate-950 border ${gano ? 'border-emerald-400' : 'border-slate-800'} rounded-xl p-3">
-                            <div class="flex justify-between text-[11px] mb-2">
-                                <span class="font-bold text-pink-300">Línea #${idx + 1}</span>
-                                <span class="${gano ? 'text-emerald-400 font-extrabold' : 'text-slate-400'}">${gano ? '¡LÍNEA!' : hits + '/5'}</span>
-                            </div>
-                            <div class="grid grid-cols-5 gap-1 text-center text-xs font-bold">
-                                ${l.nums.map(n => `<div class="py-1.5 rounded ${setB.has(n) ? 'bg-pink-600 text-white' : 'bg-slate-800 text-slate-300'}">${n}</div>`).join('')}
-                            </div>
-                        </div>`;
-                });
-            });
-        }
-
-        function comprarLinea() {
-            if (!jugador.id) return alert('Primero entra con tu apodo y control.');
-            const refSaldo = db.ref(`expressUsers/${jugador.id}/saldo`);
-            refSaldo.transaction(actual => {
-                const saldo = actual || 0;
-                if (saldo < PRECIO_LINEA) return;
-                return saldo - PRECIO_LINEA;
-            }, (err, committed) => {
-                if (!committed) return alert('Saldo insuficiente para comprar una línea.');
-                const pool = Array.from({ length: 75 }, (_, i) => i + 1);
-                const nums = [];
-                while (nums.length < 5) nums.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-                nums.sort((a, b) => a - b);
-                db.ref('expressRoom/lineas').push({ ownerId: jugador.id, ownerName: jugador.nombre, nums, pagada: true });
-            });
-        }
-
-        function solicitarRecarga() {
-            if (!jugador.id) return alert('Entra primero.');
-            const monto = Number(document.getElementById('monto-mov').value);
-            const ref = document.getElementById('ref-pago').value.trim();
-            if (!monto || monto <= 0 || !ref) return alert('Indica monto y referencia.');
-            db.ref('expressMovs').push({ userId: jugador.id, nombre: jugador.nombre, tipo: 'recarga', monto, ref, estado: 'pendiente' });
-            alert('Solicitud de recarga enviada a soporte/admin.');
-        }
-
-        function solicitarRetiro() {
-            if (!estaEnHorarioRetiroVE()) return alert('Retiros solo disponibles de 11:00 PM a 7:59 AM (VE).');
-            if (!jugador.id) return alert('Entra primero.');
-            const monto = Number(document.getElementById('monto-mov').value);
+        function pedirRetiro() {
+            if (!estaEnHorarioRetiroVE()) return alert('Los retiros solo están habilitados de 11:00 p. m. a 7:59 a. m. (hora de Venezuela).');
+            const monto = Number(document.getElementById('mov-monto').value);
             if (!monto || monto <= 0) return alert('Indica el monto a retirar.');
-            db.ref(`expressUsers/${jugador.id}/saldo`).transaction(actual => {
-                const saldo = actual || 0;
-                if (saldo < monto) return;
-                return saldo - monto;
-            }, (err, committed) => {
-                if (!committed) return alert('Saldo insuficiente.');
-                db.ref('expressMovs').push({ userId: jugador.id, nombre: jugador.nombre, tipo: 'retiro', monto, estado: 'pendiente' });
-                alert('Retiro registrado.');
+            db.ref(`expressUsers/${usuario.id}/saldo`).transaction(s => {
+                if ((s || 0) < monto) return;
+                return (s || 0) - monto;
+            }, (err, ok) => {
+                if (!ok) return alert('Saldo insuficiente.');
+                db.ref('expressMovs').push({ userId: usuario.id, nombre: usuario.nombre, tipo: 'retiro', monto, estado: 'pendiente', ts: Date.now() });
+                document.getElementById('mov-monto').value = '';
+                alert('Solicitud de retiro registrada.');
             });
         }
 
-        function enviarSoporte() {
-            const msg = document.getElementById('soporte-msg').value.trim();
+        function enviarTicket() {
+            const msg = document.getElementById('ticket-txt').value.trim();
             if (!msg) return;
-            db.ref('expressSoporte').push({ userId: jugador.id || 'anon', nombre: jugador.nombre || 'Anónimo', msg, ts: Date.now() });
-            document.getElementById('soporte-msg').value = '';
+            db.ref('expressSoporte').push({ userId: usuario.id, nombre: usuario.nombre, msg, estado: 'abierto', ts: Date.now() });
+            document.getElementById('ticket-txt').value = '';
         }
 
-        function cantarBolaAdmin() {
-            const n = Number(document.getElementById('bola-manual').value);
-            if (!n || n < 1 || n > 75 || bolasCantadas.includes(n)) return alert('Número inválido o ya cantado.');
-            db.ref('expressRoom/bolas').set([...bolasCantadas, n]);
-            document.getElementById('bola-manual').value = '';
-        }
-
-        function nuevaRondaAdmin() {
-            if (!confirm('¿Limpiar bolas y líneas para una nueva ronda?')) return;
-            db.ref('expressRoom/bolas').set([]);
-            db.ref('expressRoom/lineas').remove();
-        }
-
-        function aprobarMov(key, mov) {
-            if (mov.tipo === 'recarga') {
-                db.ref(`expressUsers/${mov.userId}/saldo`).transaction(s => (s || 0) + mov.monto);
+        setInterval(() => {
+            const r = document.getElementById('reloj-ve');
+            if (r) r.innerText = new Date().toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour12: true });
+            const ok = estaEnHorarioRetiroVE();
+            const btn = document.getElementById('btn-retiro');
+            if (btn) {
+                btn.disabled = !ok;
+                btn.className = ok
+                    ? 'bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold cursor-pointer'
+                    : 'bg-slate-800 text-slate-500 py-2 rounded-xl text-xs font-bold cursor-not-allowed';
             }
-            db.ref(`expressMovs/${key}/estado`).set('aprobado');
-        }
-
-        db.ref('expressRoom/streamUrl').on('value', s => {
-            const url = s.val();
-            const iframe = document.getElementById('live-iframe');
-            const ph = document.getElementById('live-placeholder');
-            if (url) {
-                iframe.src = url;
-                iframe.classList.remove('hidden');
-                ph.classList.add('hidden');
-            }
-        });
-
-        db.ref('expressRoom/bolas').on('value', s => {
-            bolasCantadas = s.val() || [];
-            const ultima = bolasCantadas[bolasCantadas.length - 1];
-            const el = document.getElementById('bola-actual');
-            el.innerText = ultima ?? '--';
-            el.className = `w-16 h-16 rounded-full font-black text-2xl flex items-center justify-center ${ultima ? claseBola(ultima) : 'bg-yellow-400 text-slate-950'}`;
-            document.getElementById('historial-bolas').innerHTML = bolasCantadas.slice(-6).reverse()
-                .map(n => `<span class="w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center ${claseBola(n)}">${n}</span>`).join('');
-            if (bolasCantadas.length > ultimaVozCount && ultima) {
-                hablar(`Número ${ultima}`);
-                ultimaVozCount = bolasCantadas.length;
-            }
-            if (jugador.id) escucharJugador();
-        });
-
-        db.ref('expressMovs').on('value', s => {
-            const cont = document.getElementById('admin-movs');
-            cont.innerHTML = '';
-            s.forEach(ch => {
-                const m = ch.val();
-                cont.innerHTML += `<div class="bg-slate-900 p-2 rounded flex justify-between items-center gap-2">
-                    <span><b>${m.nombre}</b> · ${m.tipo} ${m.monto} (${m.estado})</span>
-                    ${m.estado === 'pendiente' ? `<button onclick='aprobarMov("${ch.key}", ${JSON.stringify(m)})' class="bg-emerald-600 px-2 py-1 rounded">Aprobar</button>` : ''}
-                </div>`;
-            });
-        });
-
-        db.ref('expressSoporte').on('value', s => {
-            const adminT = document.getElementById('admin-tickets');
-            const userT = document.getElementById('soporte-lista');
-            adminT.innerHTML = '';
-            userT.innerHTML = '';
-            s.forEach(ch => {
-                const t = ch.val();
-                adminT.innerHTML += `<div class="bg-slate-900 p-2 rounded"><b>${t.nombre}:</b> ${t.msg}</div>`;
-                if (!jugador.id || t.userId === jugador.id) {
-                    userT.innerHTML += `<div class="bg-slate-950 p-1.5 rounded border border-slate-800"><b>${t.nombre}:</b> ${t.msg}</div>`;
-                }
-            });
-        });
-
-        actualizarRelojYRetiro();
-        setInterval(actualizarRelojYRetiro, 1000);
+            const msg = document.getElementById('msg-retiro');
+            if (msg) msg.innerText = ok ? '✅ Retiros habilitados ahora (11:00 PM – 7:59 AM VE).' : '🔒 Retiros cerrados (solo 11:00 PM – 7:59 AM VE).';
+        }, 1000);
     </script>
 </body>
 </html>
