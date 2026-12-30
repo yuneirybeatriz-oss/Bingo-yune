@@ -21,18 +21,14 @@
 <body class="min-h-screen flex flex-col items-center p-3 md:p-6">
 
     <!-- ==========================================
-         PANTALLA 1: REGISTRO / INICIO DE SESIÓN
+         PANTALLA 1: REGISTRO / INICIO DE SESIÓN 24/7
          ========================================== -->
     <section id="vista-auth" class="w-full max-w-md my-auto bg-slate-900 border border-pink-500/40 rounded-3xl p-6 flex flex-col gap-4 shadow-2xl">
         <div class="text-center">
             <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-400 to-yellow-300 neon-glow">
                 Sala de Líneas Express
             </h1>
-            <p class="text-xs text-slate-400 mt-1">Regístrate o inicia sesión para entrar a la sala</p>
-        </div>
-
-        <div id="aviso-sala-cerrada" class="hidden bg-rose-950/70 border border-rose-500/50 text-rose-200 text-xs p-3 rounded-xl text-center font-semibold">
-            🔒 La sala se encuentra cerrada temporalmente. Intenta más tarde.
+            <p class="text-xs text-slate-400 mt-1">Registro y acceso 24/7 · Rondar en vivo 9:00 AM – 11:00 PM VE</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl">
@@ -41,23 +37,18 @@
         </div>
 
         <div id="campo-nombre" class="hidden">
-            <label class="text-[11px] text-slate-400 block mb-1">Apodo o nombre</label>
-            <input id="auth-nombre" type="text" placeholder="Ej: Mariana" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+            <label class="text-[11px] text-slate-400 block mb-1">Nombre y apellido</label>
+            <input id="auth-nombre" type="text" placeholder="Ej: Mariana Pérez" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
         </div>
 
         <div>
-            <label class="text-[11px] text-slate-400 block mb-1">Número de control (cédula o teléfono)</label>
-            <input id="auth-control" type="text" placeholder="Ej: 12345678" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-mono">
+            <label class="text-[11px] text-slate-400 block mb-1">Número de cédula (único por cuenta)</label>
+            <input id="auth-control" type="text" inputmode="numeric" placeholder="Ej: 18456789" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-mono">
         </div>
 
         <div>
-            <label class="text-[11px] text-slate-400 block mb-1">Clave personal (mín. 4 caracteres)</label>
+            <label class="text-[11px] text-slate-400 block mb-1">Clave de acceso (mín. 4 caracteres)</label>
             <input id="auth-pin" type="password" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-        </div>
-
-        <div id="campo-codigo-sala" class="hidden">
-            <label class="text-[11px] text-slate-400 block mb-1">Código de acceso de la sala</label>
-            <input id="auth-codigo" type="text" placeholder="Ej: EXPRESS2026" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase tracking-wider">
         </div>
 
         <button id="btn-auth" onclick="procesarAuth()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 font-bold text-sm shadow-lg cursor-pointer">
@@ -66,29 +57,27 @@
 
         <p id="auth-error" class="text-xs text-rose-400 text-center min-h-[18px]"></p>
 
-        <!-- Reglas rápidas en el inicio -->
         <details class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300">
-            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Ver Reglas de la Sala antes de entrar</summary>
+            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas de la Sala (lee antes de jugar)</summary>
             <ul class="list-disc pl-4 mt-2 space-y-1">
-                <li>Juego exclusivo de <strong>líneas (#1 al #15)</strong> con números del <strong>1 al 75</strong>.</li>
-                <li>Cada línea acepta hasta <strong>3 cupos</strong>: sencilla (1/3), doble (2/3) o triple (3/3).</li>
-                <li><strong>No se trabaja a crédito:</strong> debes tener saldo aprobado para agarrar líneas.</li>
-                <li><strong>Retiros:</strong> disponibles únicamente de <strong>11:00 p. m. a 7:59 a. m.</strong> (hora de Venezuela).</li>
-                <li>Cualquier duda o reclamo se atiende por el <strong>Soporte Interno</strong> dentro de la sala.</li>
+                <li><strong>Registro 24/7:</strong> puedes crear tu cuenta, recargar y revisar reglas a cualquier hora.</li>
+                <li><strong>Líneas #1 al #15 (números 1–75):</strong> cada línea admite hasta <strong>3 cupos</strong> (sencilla 1/3, doble 2/3, triple 3/3).</li>
+                <li><strong>Sin crédito:</strong> solo se juega con saldo aprobado en cartera.</li>
+                <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro y no puede repetirse en otra cuenta.</li>
+                <li><strong>Retiros:</strong> únicamente de <strong>8:00 a. m. a 11:30 p. m.</strong> (hora de Venezuela).</li>
             </ul>
         </details>
     </section>
 
     <!-- ==========================================
-         PANTALLA 2: SALA DEL JUGADOR
+         PANTALLA 2: SALA DE LA JUGADORA
          ========================================== -->
-    <main id="vista-sala" class="hidden w-full max-w-4xl flex-col gap-5 pb-8">
+    <main id="vista-sala" class="hidden w-full max-w-4xl flex-col gap-5 pb-10">
 
-        <!-- BARRA SUPERIOR -->
         <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-purple-500/30 p-4 rounded-2xl">
             <div>
                 <h2 class="text-xl font-extrabold text-pink-400">Hola, <span id="lbl-nombre">Jugadora</span></h2>
-                <p class="text-[11px] text-slate-400">Control ID: <span id="lbl-control" class="font-mono"></span></p>
+                <p class="text-[11px] text-slate-400">Cédula: <span id="lbl-control" class="font-mono"></span></p>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
                 <div class="bg-slate-950 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-right">
@@ -101,42 +90,37 @@
             </div>
         </header>
 
-        <!-- REGLAS DESPLEGABLES DENTRO DE LA SALA -->
+        <div id="banner-espera-vivo" class="hidden bg-amber-950/60 border border-amber-500/40 text-amber-200 rounded-2xl p-3 text-xs text-center font-semibold">
+            ⏳ Sala en pausa entre rondas o fuera del horario en vivo. Tu cuenta, recargas y soporte siguen activos.
+        </div>
+
         <details class="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 text-xs text-slate-300">
-            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas del Juego y Horarios (toca para abrir)</summary>
+            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas y Horarios Oficiales</summary>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-[11px]">
                 <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <strong class="text-pink-400 block mb-1">Cómo se juega</strong>
-                    Se juegan 15 líneas (#1 al #15) con números del 1 al 75. Gana la línea que complete primero sus 5 números según las bolas cantadas en vivo.
+                    <strong class="text-pink-400 block mb-1">Dinámica de Líneas</strong>
+                    15 líneas (#1 al #15) con números del 1 al 75. Hasta 3 cupos por línea (sencilla, doble o triple); 1 cupo máximo por jugadora en la misma línea.
                 </div>
                 <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <strong class="text-emerald-400 block mb-1">Líneas Sencillas, Dobles y Triples</strong>
-                    Cada línea tiene hasta 3 cupos (1/3 sencilla, 2/3 doble, 3/3 triple). Una misma jugadora solo puede tener 1 cupo por línea.
-                </div>
-                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <strong class="text-amber-300 block mb-1">Cartera y Retiros</strong>
-                    Recargas verificadas con referencia de Pago Móvil. No se otorga crédito. Los retiros se solicitan solo de <strong>11:00 p. m. a 7:59 a. m. (hora de Venezuela)</strong>.
-                </div>
-                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <strong class="text-sky-300 block mb-1">Soporte Técnico Interno</strong>
-                    Toda consulta, reclamo o reporte de pago se maneja directamente por el formulario de soporte dentro de esta misma pantalla.
+                    <strong class="text-emerald-400 block mb-1">Horarios Venezuela</strong>
+                    Rondas en vivo: 9:00 AM – 11:00 PM. Retiros: 8:00 AM – 11:30 PM. Recargas: 24/7.
                 </div>
             </div>
         </details>
 
-        <!-- REPRODUCTOR EN VIVO DEL BOMBO -->
+        <!-- REPRODUCTOR EN VIVO -->
         <section class="bg-slate-900 border border-pink-500/40 rounded-2xl p-4">
             <h3 class="text-sm font-bold text-yellow-300 mb-2">🎥 Transmisión en Vivo del Bombo</h3>
             <div class="w-full aspect-video bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
                 <iframe id="player-iframe" src="" class="w-full h-full hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">Esperando inicio de transmisión en vivo...</p>
+                <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">Esperando transmisión en vivo...</p>
             </div>
         </section>
 
         <!-- BOLA ACTUAL E HISTORIAL -->
         <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <span class="text-[10px] text-yellow-300 font-bold uppercase tracking-wider block">Últimas bolas cantadas en vivo</span>
+                <span class="text-[10px] text-yellow-300 font-bold uppercase tracking-wider block">Últimas bolas cantadas</span>
                 <div id="hist-bolas" class="flex gap-2 mt-2 flex-wrap min-h-[30px]">
                     <span class="text-xs text-slate-500">Aún no han salido bolas.</span>
                 </div>
@@ -147,19 +131,18 @@
             </div>
         </section>
 
-        <!-- LETRERO DE LÍNEAS (1-15), AGARRADAS, DOBLES Y TRIPLES -->
+        <!-- CATÁLOGO 1-15, AGARRADAS Y CUPOS DOBLES/TRIPLES -->
         <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h3 class="text-sm font-bold text-yellow-300">📋 Líneas de la Sala (#1 al #15 · Números 1–75)</h3>
-                    <p class="text-[11px] text-slate-400">Valor por cupo: <strong id="lbl-precio-linea" class="text-emerald-300">100</strong> · Hasta 3 cupos por línea (sencilla, doble o triple)</p>
+                    <h3 class="text-sm font-bold text-yellow-300">📋 Líneas de la Sala (#1 al #15 · 1–75)</h3>
+                    <p class="text-[11px] text-slate-400">Valor por cupo: <strong id="lbl-precio-linea" class="text-emerald-300">100</strong> · Sencilla (1/3), Doble (2/3), Triple (3/3)</p>
                 </div>
                 <div id="resumen-cupos" class="text-[11px] font-bold text-emerald-300 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
                     Dobles disp.: 15 · Triples disp.: 15
                 </div>
             </div>
 
-            <!-- LETRERO DE LÍNEAS YA AGARRADAS -->
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
                 <span class="text-[10px] uppercase font-bold text-pink-400 block mb-1.5">🔒 Líneas ya agarradas</span>
                 <div id="letrero-agarradas" class="flex flex-wrap gap-1.5 text-xs text-slate-400">
@@ -167,11 +150,10 @@
                 </div>
             </div>
 
-            <!-- CUADRÍCULA DE LAS 15 LÍNEAS -->
             <div id="grid-lineas-1-15" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
         </section>
 
-        <!-- MIS LÍNEAS EN JUEGO -->
+        <!-- MIS LÍNEAS -->
         <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col gap-3">
             <h3 class="text-sm font-bold text-emerald-400">⭐ Mis Líneas en esta Ronda</h3>
             <div id="mis-lineas" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-400">
@@ -179,24 +161,38 @@
             </div>
         </section>
 
-        <!-- CARTERA Y SOPORTE INTERNO -->
+        <!-- CARTERA, PAGO MÓVIL BLINDADO Y SOPORTE INTERNO -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-                <h3 class="text-sm font-bold text-emerald-400">💳 Mi Cartera (Sin Crédito)</h3>
+                <h3 class="text-sm font-bold text-emerald-400">💳 Cartera (Sin Crédito)</h3>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+                    <span class="text-[11px] font-bold text-yellow-300">🏦 Mi Pago Móvil (debe usar tu misma cédula)</span>
+                    <input id="pm-banco" type="text" placeholder="Banco (Ej: Banesco, Mercantil, BNC)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <input id="pm-telefono" type="tel" inputmode="numeric" placeholder="Teléfono (Ej: 04141234567)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono">
+                    <input id="pm-cedula" type="text" inputmode="numeric" placeholder="Cédula del Pago Móvil" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono">
+                    <button onclick="guardarPagoMovil()" class="bg-emerald-700 hover:bg-emerald-600 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Guardar Pago Móvil</button>
+                    <p id="pm-estado" class="text-[10px] text-slate-400"></p>
+                </div>
+
                 <input id="mov-monto" type="number" min="1" placeholder="Monto" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                <input id="mov-ref" type="text" placeholder="Referencia Pago Móvil (para recargas)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <input id="mov-ref" type="text" placeholder="Referencia Pago Móvil (solo recargas)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="pedirRecarga()" class="bg-sky-600 hover:bg-sky-500 py-2 rounded-xl text-xs font-bold">Solicitar Recarga</button>
-                    <button id="btn-retiro" onclick="pedirRetiro()" class="bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold">Solicitar Retiro</button>
+                    <button onclick="pedirRecarga()" class="bg-sky-600 hover:bg-sky-500 py-2 rounded-xl text-xs font-bold cursor-pointer">Recargar 24/7</button>
+                    <button id="btn-retiro" onclick="pedirRetiro()" class="bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold cursor-pointer">Retirar</button>
                 </div>
                 <p id="msg-retiro" class="text-[11px] text-slate-400"></p>
+
+                <button onclick="eliminarMiCuenta()" class="mt-1 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                    🗑️ Eliminar mi cuenta (solo saldo 0)
+                </button>
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
                 <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Técnico Interno</h3>
-                <textarea id="ticket-txt" rows="2" placeholder="Escribe tu consulta, reclamo o duda..." class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-white"></textarea>
-                <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold">Enviar Ticket</button>
-                <div id="mis-tickets" class="max-h-32 overflow-y-auto space-y-1.5 text-[11px]"></div>
+                <textarea id="ticket-txt" rows="3" placeholder="Escribe tu consulta, reclamo o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+                <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold cursor-pointer">Enviar Ticket</button>
+                <div id="mis-tickets" class="max-h-48 overflow-y-auto space-y-1.5 text-[11px]"></div>
             </div>
         </section>
 
@@ -212,22 +208,17 @@
         let precioLinea = 100;
         let modoAuth = 'login';
         let usuario = null;
+        let pagoMovilGuardado = null;
         let bolas = [];
         let catalogoLineas = {};
+        let salaCerrada = false;
         let vozActiva = true;
         let ultimaVozCount = 0;
-
-        // Verificar si la sala está abierta desde el inicio
-        db.ref('expressRoom/config/cerrada').on('value', s => {
-            const cerrada = !!s.val();
-            const aviso = document.getElementById('aviso-sala-cerrada');
-            if (aviso) aviso.classList.toggle('hidden', !cerrada);
-        });
+        let sesionActiva = false;
 
         function cambiarTab(tab) {
             modoAuth = tab;
             document.getElementById('campo-nombre').classList.toggle('hidden', tab === 'login');
-            document.getElementById('campo-codigo-sala').classList.toggle('hidden', tab === 'login');
             document.getElementById('btn-auth').innerText = tab === 'login' ? 'Entrar a la sala' : 'Registrarme y entrar';
             document.getElementById('tab-login').className = tab === 'login' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
             document.getElementById('tab-registro').className = tab === 'registro' ? 'py-2 rounded-xl text-xs font-bold bg-pink-600 text-white' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
@@ -235,51 +226,46 @@
         }
 
         async function procesarAuth() {
-            const control = document.getElementById('auth-control').value.trim().replace(/[.#$\/\[\]]/g, '_');
+            const cedula = document.getElementById('auth-control').value.trim().replace(/\D/g, '');
             const pin = document.getElementById('auth-pin').value.trim();
             const err = document.getElementById('auth-error');
             err.innerText = '';
 
-            if (!control || pin.length < 4) {
-                err.innerText = 'Completa tu número de control y clave (mín. 4 caracteres).';
+            if (cedula.length < 6 || pin.length < 4) {
+                err.innerText = 'Ingresa una cédula válida y una clave de al menos 4 caracteres.';
                 return;
             }
 
-            const salaSnap = await db.ref('expressRoom/config').once('value');
-            const cfg = salaSnap.val() || { cerrada: false, codigoSala: 'EXPRESS2026', precioLinea: 100 };
-            if (cfg.cerrada) {
-                err.innerText = 'La sala está cerrada por administración.';
-                return;
-            }
-
-            const userRef = db.ref(`expressUsers/${control}`);
+            const userRef = db.ref(`expressUsers/${cedula}`);
             const snap = await userRef.once('value');
 
             if (modoAuth === 'registro') {
                 const nombre = document.getElementById('auth-nombre').value.trim();
-                const codigo = document.getElementById('auth-codigo').value.trim().toUpperCase();
-                if (!nombre) { err.innerText = 'Escribe tu apodo o nombre.'; return; }
-                if (codigo !== (cfg.codigoSala || 'EXPRESS2026').toUpperCase()) {
-                    err.innerText = 'Código de sala incorrecto.';
+                if (nombre.split(/\s+/).length < 2) {
+                    err.innerText = 'Escribe tu nombre y apellido.';
                     return;
                 }
                 if (snap.exists()) {
-                    err.innerText = 'Ese número de control ya está registrado. Cambia a "Iniciar sesión".';
+                    err.innerText = 'Esa cédula ya está registrada. Cambia a "Iniciar sesión".';
                     return;
                 }
-                await userRef.set({ nombre, pin, saldo: 0, creadoEn: Date.now() });
-                usuario = { id: control, nombre, saldo: 0 };
+                await userRef.set({ nombre, cedula, pin, saldo: 0, creadoEn: Date.now() });
+                usuario = { id: cedula, nombre, saldo: 0 };
             } else {
                 if (!snap.exists()) {
-                    err.innerText = 'Cuenta no encontrada. Ve a "Crear cuenta".';
+                    err.innerText = 'Cédula no registrada. Ve a "Crear cuenta".';
                     return;
                 }
                 const data = snap.val();
-                if (data.pin !== pin) {
-                    err.innerText = 'Clave incorrecta.';
+                if (data.bloqueada) {
+                    err.innerText = 'Esta cuenta está suspendida. Contacta a soporte.';
                     return;
                 }
-                usuario = { id: control, nombre: data.nombre, saldo: data.saldo || 0 };
+                if (data.pin !== pin) {
+                    err.innerText = 'Clave incorrecta para esa cédula.';
+                    return;
+                }
+                usuario = { id: cedula, nombre: data.nombre, saldo: data.saldo || 0 };
             }
 
             abrirSala();
@@ -308,6 +294,7 @@
         }
 
         function abrirSala() {
+            sesionActiva = true;
             document.getElementById('vista-auth').classList.add('hidden');
             const sala = document.getElementById('vista-sala');
             sala.classList.remove('hidden');
@@ -317,24 +304,47 @@
 
             asegurarCatalogo15Lineas();
 
+            db.ref('expressRoom/config/cerrada').on('value', s => {
+                salaCerrada = !!s.val();
+                document.getElementById('banner-espera-vivo').classList.toggle('hidden', !salaCerrada);
+                pintarLetrerosLineas();
+            });
+
             db.ref('expressRoom/config/precioLinea').on('value', s => {
                 precioLinea = Number(s.val()) || 100;
                 document.getElementById('lbl-precio-linea').innerText = precioLinea.toLocaleString();
             });
 
-            db.ref(`expressUsers/${usuario.id}/saldo`).on('value', s => {
-                document.getElementById('lbl-saldo').innerText = (s.val() || 0).toLocaleString();
+            db.ref(`expressUsers/${usuario.id}`).on('value', s => {
+                if (!sesionActiva) return;
+                if (!s.exists()) {
+                    sesionActiva = false;
+                    alert('Tu cuenta fue eliminada por administración.');
+                    location.reload();
+                    return;
+                }
+                const d = s.val() || {};
+                if (d.bloqueada) {
+                    sesionActiva = false;
+                    alert('Tu cuenta fue suspendida por administración.');
+                    location.reload();
+                    return;
+                }
+                document.getElementById('lbl-saldo').innerText = (d.saldo || 0).toLocaleString();
+                pagoMovilGuardado = d.pagoMovil || null;
+                if (pagoMovilGuardado) {
+                    document.getElementById('pm-banco').value = pagoMovilGuardado.banco || '';
+                    document.getElementById('pm-telefono').value = pagoMovilGuardado.telefono || '';
+                    document.getElementById('pm-cedula').value = pagoMovilGuardado.cedula || '';
+                    document.getElementById('pm-estado').innerText = `✅ Vinculado: ${pagoMovilGuardado.banco} · ${pagoMovilGuardado.telefono} · CI ${pagoMovilGuardado.cedula}`;
+                }
             });
 
             db.ref('expressRoom/streamUrl').on('value', s => {
                 const url = s.val();
                 const iframe = document.getElementById('player-iframe');
                 const noS = document.getElementById('player-no-stream');
-                if (url) {
-                    iframe.src = url;
-                    iframe.classList.remove('hidden');
-                    noS.classList.add('hidden');
-                }
+                if (url) { iframe.src = url; iframe.classList.remove('hidden'); noS.classList.add('hidden'); }
             });
 
             db.ref('expressRoom/bolas').on('value', s => {
@@ -374,9 +384,7 @@
 
         function toggleVoz() {
             vozActiva = !vozActiva;
-            const btn = document.getElementById('btn-voz');
-            btn.innerText = vozActiva ? '🔊 Voz ON' : '🔇 Voz OFF';
-            btn.className = vozActiva ? 'bg-emerald-700 px-3 py-1.5 rounded-xl text-xs font-bold' : 'bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold';
+            document.getElementById('btn-voz').innerText = vozActiva ? '🔊 Voz ON' : '🔇 Voz OFF';
         }
 
         function pintarBolas() {
@@ -386,12 +394,9 @@
             el.className = `w-20 h-20 rounded-full font-black text-3xl flex items-center justify-center shadow-lg ${ultima ? claseBola(ultima) : 'bg-yellow-400 text-slate-950'}`;
 
             const hist = document.getElementById('hist-bolas');
-            if (bolas.length === 0) {
-                hist.innerHTML = '<span class="text-xs text-slate-500">Aún no han salido bolas.</span>';
-            } else {
-                hist.innerHTML = bolas.slice(-8).reverse()
-                    .map(n => `<span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center ${claseBola(n)}">${n}</span>`).join('');
-            }
+            hist.innerHTML = bolas.length === 0
+                ? '<span class="text-xs text-slate-500">Aún no han salido bolas.</span>'
+                : bolas.slice(-8).reverse().map(n => `<span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center ${claseBola(n)}">${n}</span>`).join('');
 
             if (vozActiva && 'speechSynthesis' in window && bolas.length > ultimaVozCount && ultima) {
                 window.speechSynthesis.cancel();
@@ -435,6 +440,9 @@
                     agarradasHTML += `<span class="bg-pink-950/70 border border-pink-500/40 text-pink-200 px-2.5 py-1 rounded-lg font-semibold">#${i} · ${etiquetaModo(cant)}</span>`;
                 }
 
+                const bloqueada = salaCerrada || llena || yaLaTengo;
+                const textoBtn = salaCerrada ? 'En pausa' : yaLaTengo ? '✅ Ya la tienes' : llena ? 'Agotada (Triple)' : cant === 0 ? 'Agarrar Sencilla' : cant === 1 ? 'Hacer Doble' : 'Hacer Triple';
+
                 gridHTML += `
                     <div class="bg-slate-950 border ${yaLaTengo ? 'border-emerald-400' : llena ? 'border-slate-700 opacity-75' : 'border-purple-500/30'} rounded-xl p-2.5 flex flex-col gap-2">
                         <div class="flex justify-between items-center text-[11px]">
@@ -444,11 +452,9 @@
                         <div class="grid grid-cols-5 gap-1 text-[11px] font-bold text-center">
                             ${(linea.nums || []).map(n => `<span class="py-1 rounded ${setB.has(n) ? 'bg-pink-600 text-white' : 'bg-slate-900 text-slate-300'}">${n}</span>`).join('')}
                         </div>
-                        <button
-                            ${llena || yaLaTengo ? 'disabled' : ''}
-                            onclick="agarrarLinea(${i})"
-                            class="w-full py-1.5 rounded-lg text-[11px] font-bold ${yaLaTengo ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' : llena ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'}">
-                            ${yaLaTengo ? '✅ Ya la tienes' : llena ? 'Agotada (Triple)' : cant === 0 ? 'Agarrar Sencilla' : cant === 1 ? 'Hacer Doble' : 'Hacer Triple'}
+                        <button ${bloqueada ? 'disabled' : ''} onclick="agarrarLinea(${i})"
+                            class="w-full py-1.5 rounded-lg text-[11px] font-bold ${bloqueada ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'}">
+                            ${textoBtn}
                         </button>
                     </div>`;
             }
@@ -471,7 +477,6 @@
                 const hits = nums.filter(n => setB.has(n)).length;
                 const gano = hits === 5;
                 const cant = Object.keys(linea.cupos).length;
-
                 html += `
                     <div class="bg-slate-950 border ${gano ? 'border-emerald-400' : 'border-slate-800'} rounded-xl p-3">
                         <div class="flex justify-between text-[11px] mb-2">
@@ -483,12 +488,11 @@
                         </div>
                     </div>`;
             }
-
             cont.innerHTML = html || 'Aún no has agarrado ninguna línea.';
         }
 
         async function agarrarLinea(lineaId) {
-            if (!usuario) return;
+            if (!usuario || salaCerrada) return;
             const cupoRef = db.ref(`expressRoom/catalogoLineas/${lineaId}/cupos`);
             const snap = await cupoRef.once('value');
             const cupos = snap.val() || {};
@@ -504,6 +508,34 @@
             });
         }
 
+        async function guardarPagoMovil() {
+            if (!usuario) return;
+            const banco = document.getElementById('pm-banco').value.trim().toUpperCase();
+            const tel = document.getElementById('pm-telefono').value.trim().replace(/\D/g, '');
+            const cedPm = document.getElementById('pm-cedula').value.trim().replace(/\D/g, '');
+            const estadoEl = document.getElementById('pm-estado');
+
+            if (!banco || tel.length < 10 || cedPm.length < 6) {
+                return alert('Completa banco, teléfono y cédula del Pago Móvil.');
+            }
+            if (cedPm !== usuario.id) {
+                estadoEl.innerText = '❌ La cédula del Pago Móvil debe ser igual a tu cédula de registro.';
+                return alert('La cédula del Pago Móvil debe coincidir con tu cédula de registro.');
+            }
+
+            const llavePm = `${banco}_${tel}`;
+            const idxRef = db.ref(`expressPagoMovilIndex/${llavePm}`);
+            const snap = await idxRef.once('value');
+            if (snap.exists() && snap.val().cedula !== usuario.id) {
+                estadoEl.innerText = '❌ Ese Pago Móvil ya está vinculado a otra cédula.';
+                return alert('Ese Pago Móvil ya está registrado con otra cédula.');
+            }
+
+            await idxRef.set({ cedula: usuario.id, actualizadoEn: Date.now() });
+            await db.ref(`expressUsers/${usuario.id}/pagoMovil`).set({ banco, telefono: tel, cedula: cedPm });
+            estadoEl.innerText = `✅ Pago Móvil vinculado a tu cédula (${banco} · ${tel}).`;
+        }
+
         function pedirRecarga() {
             const monto = Number(document.getElementById('mov-monto').value);
             const ref = document.getElementById('mov-ref').value.trim();
@@ -511,28 +543,66 @@
             db.ref('expressMovs').push({ userId: usuario.id, nombre: usuario.nombre, tipo: 'recarga', monto, ref, estado: 'pendiente', ts: Date.now() });
             document.getElementById('mov-monto').value = '';
             document.getElementById('mov-ref').value = '';
-            alert('Solicitud de recarga enviada. Pronto se reflejará en tu saldo.');
+            alert('Recarga enviada a verificación.');
         }
 
         function estaEnHorarioRetiroVE() {
             const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
             const mins = Number(p.find(x => x.type === 'hour').value) * 60 + Number(p.find(x => x.type === 'minute').value);
-            return mins >= 23 * 60 || mins <= 7 * 60 + 59;
+            return mins >= 8 * 60 && mins <= 23 * 60 + 30;
         }
 
         function pedirRetiro() {
-            if (!estaEnHorarioRetiroVE()) return alert('Los retiros solo están habilitados de 11:00 p. m. a 7:59 a. m. (hora de Venezuela).');
+            if (!estaEnHorarioRetiroVE()) return alert('Los retiros son de 8:00 AM a 11:30 PM (hora de Venezuela).');
+            if (!pagoMovilGuardado || pagoMovilGuardado.cedula !== usuario.id) {
+                return alert('Primero guarda tu Pago Móvil con tu misma cédula de registro.');
+            }
             const monto = Number(document.getElementById('mov-monto').value);
             if (!monto || monto <= 0) return alert('Indica el monto a retirar.');
+
             db.ref(`expressUsers/${usuario.id}/saldo`).transaction(s => {
                 if ((s || 0) < monto) return;
                 return (s || 0) - monto;
             }, (err, ok) => {
                 if (!ok) return alert('Saldo insuficiente.');
-                db.ref('expressMovs').push({ userId: usuario.id, nombre: usuario.nombre, tipo: 'retiro', monto, estado: 'pendiente', ts: Date.now() });
+                db.ref('expressMovs').push({
+                    userId: usuario.id,
+                    nombre: usuario.nombre,
+                    tipo: 'retiro',
+                    monto,
+                    pagoMovil: pagoMovilGuardado,
+                    estado: 'pendiente',
+                    ts: Date.now()
+                });
                 document.getElementById('mov-monto').value = '';
                 alert('Solicitud de retiro registrada.');
             });
+        }
+
+        async function eliminarMiCuenta() {
+            if (!usuario) return;
+            const snap = await db.ref(`expressUsers/${usuario.id}`).once('value');
+            const data = snap.val() || {};
+            if ((data.saldo || 0) > 0) {
+                return alert('Primero retira o deja tu saldo en 0 antes de eliminar tu cuenta.');
+            }
+            const tieneCupo = Object.values(catalogoLineas || {}).some(l => l && l.cupos && l.cupos[usuario.id]);
+            if (tieneCupo) {
+                return alert('Tienes líneas agarradas en esta ronda. Espera a que termine la ronda.');
+            }
+            if (!confirm('¿Eliminar tu cuenta? Si vuelves luego, tendrás que registrarte de nuevo.')) return;
+
+            if (data.pagoMovil?.banco && data.pagoMovil?.telefono) {
+                const llavePm = `${String(data.pagoMovil.banco).trim().toUpperCase()}_${String(data.pagoMovil.telefono).replace(/\D/g, '')}`;
+                const idxSnap = await db.ref(`expressPagoMovilIndex/${llavePm}`).once('value');
+                if (idxSnap.exists() && idxSnap.val()?.cedula === usuario.id) {
+                    await db.ref(`expressPagoMovilIndex/${llavePm}`).remove();
+                }
+            }
+            sesionActiva = false;
+            await db.ref(`expressUsers/${usuario.id}`).remove();
+            alert('Tu cuenta fue eliminada.');
+            location.reload();
         }
 
         function enviarTicket() {
@@ -554,7 +624,9 @@
                     : 'bg-slate-800 text-slate-500 py-2 rounded-xl text-xs font-bold cursor-not-allowed';
             }
             const msg = document.getElementById('msg-retiro');
-            if (msg) msg.innerText = ok ? '✅ Retiros habilitados ahora (11:00 PM – 7:59 AM VE).' : '🔒 Retiros cerrados (solo 11:00 PM – 7:59 AM VE).';
+            if (msg) msg.innerText = ok
+                ? '✅ Retiros abiertos (8:00 AM – 11:30 PM VE). Recargas 24/7.'
+                : '🔒 Retiros cerrados (8:00 AM – 11:30 PM VE). Recargas 24/7.';
         }, 1000);
     </script>
 </body>
