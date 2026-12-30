@@ -16,12 +16,11 @@
         .bola-o { background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; }
         .sub-verde { border-bottom: 3px solid #22c55e; color: #86efac; }
         .sub-rojo { border-bottom: 3px solid #ef4444; color: #fca5a5; }
-        .sub-oro { border-bottom: 3px solid #facc15; color: #fde047; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
-<body class="min-h-screen flex flex-col items-center p-3 md:p-6">
+<body class="min-h-screen flex flex-col items-center p-2.5 md:p-5">
 
     <!-- ==========================================
          PANTALLA 1: REGISTRO / INICIO DE SESIÓN 24/7
@@ -61,184 +60,129 @@
         <p id="auth-error" class="text-xs text-rose-400 text-center min-h-[18px]"></p>
 
         <details class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300">
-            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas de la Sala (lee antes de jugar)</summary>
+            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas de la Sala</summary>
             <ul class="list-disc pl-4 mt-2 space-y-1">
-                <li><strong>Registro 24/7:</strong> puedes crear tu cuenta, recargar y revisar reglas a cualquier hora.</li>
-                <li><strong>Tablero #1 al #15 (1–75):</strong> cada línea tiene 5 números fijos (ej. Línea #1: 1, 16, 31, 46, 61).</li>
-                <li><strong>4 líneas ganadoras:</strong> se marcan en orden con flecha (1.ª, 2.ª, 3.ª y 4.ª línea).</li>
-                <li><strong>Rondas en cola:</strong> si una ronda pasa a espera, tus líneas apartadas se conservan para su turno.</li>
-                <li><strong>Colores del tablero:</strong> <span class="text-emerald-400 font-bold">Verde</span> = tus líneas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Oscuro</span> = libres.</li>
-                <li><strong>Sin crédito:</strong> solo se juega con saldo aprobado en cartera.</li>
-                <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro y no puede repetirse en otra cuenta.</li>
-                <li><strong>Retiros:</strong> únicamente de <strong>8:00 a. m. a 11:30 p. m.</strong> (hora de Venezuela).</li>
+                <li><strong>Tablero 1–15:</strong> <span class="text-emerald-400 font-bold">Verde + ➤</span> = tuyas · <span class="text-rose-400 font-bold">Rojo</span> = ocupadas · <span class="text-slate-300 font-bold">Negro</span> = libres.</li>
+                <li><strong>4 líneas ganadoras:</strong> se marcan en orden (1.ª, 2.ª, 3.ª y 4.ª).</li>
+                <li><strong>Sin crédito:</strong> solo con saldo aprobado en cartera.</li>
+                <li><strong>Pago Móvil:</strong> su cédula debe coincidir con tu cédula de registro.</li>
+                <li><strong>Retiros:</strong> 8:00 a. m. a 11:30 p. m. (VE) · Recargas: 24/7.</li>
             </ul>
         </details>
     </section>
 
     <!-- ==========================================
-         PANTALLA 2: SALA DE LA JUGADORA
+         PANTALLA 2: SALA COMPACTA DE LA JUGADORA
          ========================================== -->
-    <main id="vista-sala" class="hidden w-full max-w-4xl flex-col gap-5 pb-10">
+    <main id="vista-sala" class="hidden w-full max-w-4xl flex-col gap-3.5 pb-10">
 
-        <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-purple-500/30 p-4 rounded-2xl">
+        <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-purple-500/30 px-4 py-3 rounded-2xl">
             <div>
-                <h2 class="text-xl font-extrabold text-pink-400">Hola, <span id="lbl-nombre">Jugadora</span></h2>
-                <p class="text-[11px] text-slate-400">Cédula: <span id="lbl-control" class="font-mono"></span> · <span id="lbl-ronda-activa" class="text-yellow-300 font-bold">Ronda 1</span></p>
+                <h2 class="text-lg font-extrabold text-pink-400 leading-tight">Hola, <span id="lbl-nombre">Jugadora</span></h2>
+                <p class="text-[11px] text-slate-400">CI: <span id="lbl-control" class="font-mono"></span> · Línea: <strong id="lbl-precio-linea-top" class="text-emerald-300">100</strong></p>
             </div>
-            <div class="flex items-center gap-3 flex-wrap">
-                <div class="bg-slate-950 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-right">
-                    <span class="text-[9px] text-slate-400 uppercase block leading-none">Mi Saldo</span>
-                    <strong id="lbl-saldo" class="text-emerald-400 text-base">0</strong>
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="bg-slate-950 border border-emerald-500/40 px-3 py-1 rounded-xl text-right">
+                    <span class="text-[9px] text-slate-400 uppercase block leading-none">Saldo</span>
+                    <strong id="lbl-saldo" class="text-emerald-400 text-sm">0</strong>
                 </div>
-                <span id="reloj-ve" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs text-yellow-300 font-bold">--:--:--</span>
-                <button onclick="toggleVoz()" id="btn-voz" class="bg-emerald-700 px-3 py-1.5 rounded-xl text-xs font-bold">🔊 Voz ON</button>
-                <button onclick="cerrarSesion()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">Salir</button>
+                <span id="reloj-ve" class="bg-slate-800 px-2.5 py-1.5 rounded-xl text-[11px] text-yellow-300 font-bold">--:--:--</span>
+                <button onclick="toggleVoz()" id="btn-voz" class="bg-emerald-700 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">🔊</button>
+                <button onclick="cerrarSesion()" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Salir</button>
             </div>
         </header>
 
-        <!-- CARTEL GRANDE Y FIJO DE PREMIOS Y PRECIO -->
-        <section class="bg-gradient-to-r from-pink-950/90 via-purple-950/90 to-slate-900 border-2 border-yellow-400/70 rounded-3xl p-4 shadow-xl">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                    <h3 class="text-base md:text-lg font-extrabold text-yellow-300">💰 Premios Oficiales de la Ronda</h3>
-                    <p class="text-[11px] text-slate-300">Se acreditan directo a tu billetera al confirmarse cada línea ganadora.</p>
+        <!-- CARTEL FIJO DE PREMIOS -->
+        <section class="bg-gradient-to-r from-pink-950/90 via-purple-950/90 to-slate-900 border border-yellow-400/70 rounded-2xl px-3.5 py-2.5">
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="bg-slate-950/85 border border-yellow-400/50 rounded-xl py-1.5 px-1">
+                    <span class="text-[10px] font-bold text-yellow-300 block">1.ª Línea</span>
+                    <strong id="premio-1" class="text-sm md:text-base font-black text-white">300</strong>
                 </div>
-                <div class="bg-slate-950/90 border border-emerald-400/60 px-4 py-2 rounded-2xl text-right">
-                    <span class="text-[10px] uppercase text-emerald-300 block font-bold">Precio por línea</span>
-                    <strong id="lbl-precio-linea-top" class="text-xl md:text-2xl font-black text-white">100</strong>
+                <div class="bg-slate-950/85 border border-pink-400/40 rounded-xl py-1.5 px-1">
+                    <span class="text-[10px] font-bold text-pink-300 block">2.ª Línea</span>
+                    <strong id="premio-2" class="text-sm md:text-base font-black text-white">200</strong>
                 </div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                <div class="bg-slate-950/85 border border-yellow-400/60 rounded-2xl p-3">
-                    <span class="text-[11px] font-bold text-yellow-300 block">➡️ 1.ª Línea</span>
-                    <strong id="premio-1" class="text-xl md:text-2xl font-black text-white">300</strong>
+                <div class="bg-slate-950/85 border border-purple-400/40 rounded-xl py-1.5 px-1">
+                    <span class="text-[10px] font-bold text-purple-300 block">3.ª Línea</span>
+                    <strong id="premio-3" class="text-sm md:text-base font-black text-white">150</strong>
                 </div>
-                <div class="bg-slate-950/85 border border-pink-400/50 rounded-2xl p-3">
-                    <span class="text-[11px] font-bold text-pink-300 block">➡️ 2.ª Línea</span>
-                    <strong id="premio-2" class="text-xl md:text-2xl font-black text-white">200</strong>
-                </div>
-                <div class="bg-slate-950/85 border border-purple-400/50 rounded-2xl p-3">
-                    <span class="text-[11px] font-bold text-purple-300 block">➡️ 3.ª Línea</span>
-                    <strong id="premio-3" class="text-xl md:text-2xl font-black text-white">150</strong>
-                </div>
-                <div class="bg-slate-950/85 border border-emerald-400/50 rounded-2xl p-3">
-                    <span class="text-[11px] font-bold text-emerald-300 block">➡️ 4.ª Línea</span>
-                    <strong id="premio-4" class="text-xl md:text-2xl font-black text-white">100</strong>
+                <div class="bg-slate-950/85 border border-emerald-400/40 rounded-xl py-1.5 px-1">
+                    <span class="text-[10px] font-bold text-emerald-300 block">4.ª Línea</span>
+                    <strong id="premio-4" class="text-sm md:text-base font-black text-white">100</strong>
                 </div>
             </div>
         </section>
 
-        <div id="banner-espera-vivo" class="hidden bg-amber-950/60 border border-amber-500/40 text-amber-200 rounded-2xl p-3 text-xs text-center font-semibold">
-            ⏳ Sala en pausa entre rondas o fuera del horario en vivo. Tu cuenta, recargas y soporte siguen activos.
+        <div id="banner-espera-vivo" class="hidden bg-amber-950/60 border border-amber-500/40 text-amber-200 rounded-xl p-2.5 text-xs text-center font-semibold">
+            ⏳ Sala en pausa. Tu cuenta, recargas y soporte siguen activos.
         </div>
 
-        <div id="banner-ronda-doble" class="hidden bg-gradient-to-r from-pink-950/90 via-purple-950/90 to-amber-950/90 border border-yellow-400/70 text-yellow-200 rounded-2xl p-3.5 text-xs text-center font-bold shadow-lg">
-            🔥 ¡Ronda Doble activa! Quedaron líneas sueltas de esta ronda — revisa las disponibles y anímate a agarrar una.
+        <div id="banner-ronda-doble" class="hidden bg-gradient-to-r from-pink-950/90 via-purple-950/90 to-amber-950/90 border border-yellow-400/70 text-yellow-200 rounded-xl p-2.5 text-xs text-center font-bold">
+            🔥 ¡Ronda Doble activa! Quedan líneas sueltas disponibles.
         </div>
 
-        <details class="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 text-xs text-slate-300">
-            <summary class="font-bold text-yellow-300 cursor-pointer">📜 Reglas y Horarios Oficiales</summary>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-[11px]">
-                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <strong class="text-pink-400 block mb-1">Dinámica en Cola</strong>
-                    15 líneas fijas (#1 al #15) sobre el tablero 1–75. Son 4 líneas ganadoras por ronda, marcadas en orden (1.ª, 2.ª, 3.ª y 4.ª).
-                </div>
-                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <strong class="text-emerald-400 block mb-1">Horarios Venezuela</strong>
-                    Rondas en vivo: 9:00 AM – 11:00 PM. Retiros: 8:00 AM – 11:30 PM. Recargas: 24/7.
+        <!-- BOMBO EN VIVO + BOLA ACTUAL -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2 bg-slate-900 border border-pink-500/40 rounded-2xl p-3">
+                <div class="w-full aspect-video bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+                    <iframe id="player-iframe" src="" class="w-full h-full hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                    <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">🎥 Esperando transmisión en vivo...</p>
                 </div>
             </div>
-        </details>
 
-        <!-- REPRODUCTOR EN VIVO -->
-        <section class="bg-slate-900 border border-pink-500/40 rounded-2xl p-4">
-            <h3 class="text-sm font-bold text-yellow-300 mb-2">🎥 Transmisión en Vivo del Bombo</h3>
-            <div class="w-full aspect-video bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
-                <iframe id="player-iframe" src="" class="w-full h-full hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                <p id="player-no-stream" class="text-xs text-slate-400 px-4 text-center">Esperando transmisión en vivo...</p>
-            </div>
-        </section>
-
-        <!-- BOLA ACTUAL E HISTORIAL -->
-        <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <span class="text-[10px] text-yellow-300 font-bold uppercase tracking-wider block">Últimas bolas cantadas</span>
-                <div id="hist-bolas" class="flex gap-2 mt-2 flex-wrap min-h-[30px]">
-                    <span class="text-xs text-slate-500">Aún no han salido bolas.</span>
+            <div class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-3 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between md:flex-col md:justify-center gap-2">
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">Bola Actual</span>
+                    <div id="bola-actual" class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-yellow-400 text-slate-950 font-black text-2xl md:text-3xl flex items-center justify-center shadow-lg">--</div>
                 </div>
-            </div>
-            <div class="flex flex-col items-center">
-                <span class="text-[10px] text-slate-400 uppercase font-bold mb-1">Bola Actual</span>
-                <div id="bola-actual" class="w-20 h-20 rounded-full bg-yellow-400 text-slate-950 font-black text-3xl flex items-center justify-center shadow-lg">--</div>
-            </div>
-        </section>
-
-        <!-- MARCADOR DE 4 LÍNEAS GANADORAS EN VIVO -->
-        <section class="bg-slate-900 border border-yellow-400/50 rounded-2xl p-4 flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-yellow-300">🏆 Orden de Líneas Ganadoras (Máx. 4)</h3>
-                <span id="contador-ganadoras" class="text-[11px] font-bold text-yellow-200 bg-slate-950 px-3 py-1 rounded-lg border border-yellow-500/30">0 / 4 ganadas</span>
-            </div>
-            <div id="podio-4-lineas" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-        </section>
-
-        <!-- TABLERO VISUAL DE LÍNEAS (1-15) -->
-        <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-4 flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h3 class="text-sm font-bold text-yellow-300">📋 Tablero de Líneas (#1 al #15 · 1–75)</h3>
-                    <p class="text-[11px] text-slate-400">Valor por línea: <strong id="lbl-precio-linea" class="text-emerald-300">100</strong></p>
-                </div>
-                <div id="resumen-ronda" class="text-[11px] font-bold text-slate-300 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
-                    Ocupadas: 0/15
-                </div>
-            </div>
-
-            <div class="flex flex-wrap gap-4 text-[11px] bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></i> Tus líneas</span>
-                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-rose-500 inline-block"></i> Ocupadas</span>
-                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-slate-600 inline-block"></i> Libres</span>
-                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></i> Ganadora (1.ª–4.ª)</span>
-            </div>
-
-            <div id="barra-tablero-1-15" class="grid grid-cols-5 sm:grid-cols-15 gap-1.5"></div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                <span class="text-[10px] uppercase font-bold text-pink-400 block mb-1.5">📊 Letrero en vivo (ocupadas y avance al marcar)</span>
-                <div id="letrero-agarradas" class="flex flex-wrap gap-1.5 text-xs text-slate-400">
-                    Ninguna línea ocupada todavía.
+                    <span class="text-[10px] text-yellow-300 font-bold uppercase block mb-1">Últimas</span>
+                    <div id="hist-bolas" class="flex gap-1.5 flex-wrap">
+                        <span class="text-[11px] text-slate-500">--</span>
+                    </div>
                 </div>
             </div>
-
-            <div id="grid-lineas-1-15" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
         </section>
 
-        <!-- INFORME DE MIS LÍNEAS EN RONDA ACTIVA Y EN COLA -->
-        <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-emerald-400">⭐ Informe de Mis Líneas</h3>
-                <span id="contador-mis-lineas" class="text-[11px] font-bold text-slate-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0 líneas</span>
+        <!-- PODIO COMPACTO 4 GANADORAS -->
+        <section class="bg-slate-900 border border-yellow-400/50 rounded-2xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-[11px] mb-2">
+                <strong class="text-yellow-300">🏆 Ganadoras (1.ª – 4.ª)</strong>
+                <span id="contador-ganadoras" class="text-yellow-200 font-bold">0 / 4</span>
             </div>
-
-            <div id="informe-ronda-activa" class="bg-slate-950 border border-emerald-500/40 rounded-xl p-3 text-xs text-slate-300">
-                Aún no tienes líneas en la ronda activa.
-            </div>
-
-            <div id="mis-lineas" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-400">
-                Aún no has agarrado ninguna línea en esta ronda.
-            </div>
-
-            <div id="mis-lineas-cola" class="flex flex-col gap-1.5 text-[11px] text-amber-200 bg-slate-950 border border-amber-500/30 rounded-xl p-3 hidden"></div>
+            <div id="podio-4-lineas" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
         </section>
 
-        <!-- CARTERA, RECIBOS, PAGO MÓVIL BLINDADO Y SOPORTE INTERNO -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- TABLERO COMPLETO COMPACTO (1 AL 15) -->
+        <section class="bg-slate-900 border border-yellow-500/30 rounded-2xl p-3.5 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i> Tuya (➤)</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i> Ocupada</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-slate-600 inline-block"></i> Libre</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></i> Ganadora</span>
+                </div>
+                <span id="resumen-ronda" class="font-bold text-slate-300">0/15</span>
+            </div>
+
+            <!-- Grilla compacta 1-15: toca una casilla negra para agarrarla -->
+            <div id="tablero-compacto-1-15" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+
+            <!-- Letrero corto pedido -->
+            <div id="letrero-mis-lineas" class="bg-slate-950 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold">
+                Llevas la línea: ninguna todavía.
+            </div>
+        </section>
+
+        <!-- CARTERA, RECIBOS, PAGO MÓVIL BLINDADO Y SOPORTE -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
                 <h3 class="text-sm font-bold text-emerald-400">💳 Cartera (Sin Crédito)</h3>
 
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
-                    <span class="text-[11px] font-bold text-yellow-300">🏦 Mi Pago Móvil (debe usar tu misma cédula)</span>
-                    <input id="pm-banco" type="text" placeholder="Banco (Ej: Banesco, Mercantil, BNC)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <span class="text-[11px] font-bold text-yellow-300">🏦 Mi Pago Móvil (misma cédula)</span>
+                    <input id="pm-banco" type="text" placeholder="Banco (Ej: Banesco, Mercantil)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                     <input id="pm-telefono" type="tel" inputmode="numeric" placeholder="Teléfono (Ej: 04141234567)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono">
                     <input id="pm-cedula" type="text" inputmode="numeric" placeholder="Cédula del Pago Móvil" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono">
                     <button onclick="guardarPagoMovil()" class="bg-emerald-700 hover:bg-emerald-600 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Guardar Pago Móvil</button>
@@ -254,20 +198,18 @@
                 <p id="msg-retiro" class="text-[11px] text-slate-400"></p>
 
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">🧾 Últimos movimientos de billetera</span>
-                    <div id="historial-movs" class="max-h-36 overflow-y-auto space-y-1 text-[11px] text-slate-300">
-                        Sin movimientos todavía.
-                    </div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">🧾 Movimientos</span>
+                    <div id="historial-movs" class="max-h-32 overflow-y-auto space-y-1 text-[11px] text-slate-300">Sin movimientos.</div>
                 </div>
 
-                <button onclick="eliminarMiCuenta()" class="mt-1 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 py-2 rounded-xl text-xs font-bold cursor-pointer">
-                    🗑️ Eliminar mi cuenta (solo saldo 0)
+                <button onclick="eliminarMiCuenta()" class="bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                    🗑️ Eliminar mi cuenta (saldo 0)
                 </button>
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
                 <h3 class="text-sm font-bold text-pink-400">🛠️ Soporte Técnico Interno</h3>
-                <textarea id="ticket-txt" rows="3" placeholder="Escribe tu consulta, reclamo o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+                <textarea id="ticket-txt" rows="3" placeholder="Escribe tu consulta o reporte..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></textarea>
                 <button onclick="enviarTicket()" class="bg-purple-600 hover:bg-purple-500 py-2 rounded-xl text-xs font-bold cursor-pointer">Enviar Ticket</button>
                 <div id="mis-tickets" class="max-h-48 overflow-y-auto space-y-1.5 text-[11px]"></div>
             </div>
@@ -284,9 +226,9 @@
             const id = idx + 1;
             return { id, nums: [id, id + 15, id + 30, id + 45, id + 60] };
         });
-
         const ORDINALES_GANADORA = ['1.ª Línea', '2.ª Línea', '3.ª Línea', '4.ª Línea'];
         const TOTAL_LINEAS = 15;
+
         let rondaActivaId = 'ronda_1';
         let todasLasRondas = {};
         let precioLinea = 100;
@@ -304,10 +246,6 @@
         let ultimaVozCount = 0;
         let sesionActiva = false;
 
-        function nombreRondaBonito(rondaId) {
-            return String(rondaId || 'ronda_1').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
-        }
-
         function cambiarTab(tab) {
             modoAuth = tab;
             document.getElementById('campo-nombre').classList.toggle('hidden', tab === 'login');
@@ -324,7 +262,7 @@
             err.innerText = '';
 
             if (cedula.length < 6 || pin.length < 4) {
-                err.innerText = 'Ingresa una cédula válida y una clave de al menos 4 caracteres.';
+                err.innerText = 'Ingresa cédula válida y clave de mín. 4 caracteres.';
                 return;
             }
 
@@ -333,15 +271,15 @@
 
             if (modoAuth === 'registro') {
                 const nombre = document.getElementById('auth-nombre').value.trim();
-                if (nombre.split(/\s+/).length < 2) { err.innerText = 'Escribe tu nombre y apellido.'; return; }
-                if (snap.exists()) { err.innerText = 'Esa cédula ya está registrada. Cambia a "Iniciar sesión".'; return; }
+                if (nombre.split(/\s+/).length < 2) { err.innerText = 'Escribe nombre y apellido.'; return; }
+                if (snap.exists()) { err.innerText = 'Esa cédula ya está registrada.'; return; }
                 await userRef.set({ nombre, cedula, pin, saldo: 0, creadoEn: Date.now() });
                 usuario = { id: cedula, nombre, saldo: 0 };
             } else {
-                if (!snap.exists()) { err.innerText = 'Cédula no registrada. Ve a "Crear cuenta".'; return; }
+                if (!snap.exists()) { err.innerText = 'Cédula no registrada.'; return; }
                 const data = snap.val();
-                if (data.bloqueada) { err.innerText = 'Esta cuenta está suspendida. Contacta a soporte.'; return; }
-                if (data.pin !== pin) { err.innerText = 'Clave incorrecta para esa cédula.'; return; }
+                if (data.bloqueada) { err.innerText = 'Cuenta suspendida.'; return; }
+                if (data.pin !== pin) { err.innerText = 'Clave incorrecta.'; return; }
                 usuario = { id: cedula, nombre: data.nombre, saldo: data.saldo || 0 };
             }
             abrirSala();
@@ -363,9 +301,7 @@
                 const el = document.getElementById(`premio-${lugar}`);
                 if (el) el.innerText = Number(premiosConfig[lugar] || 0).toLocaleString();
             });
-            const precioTxt = precioLinea.toLocaleString();
-            document.getElementById('lbl-precio-linea').innerText = precioTxt;
-            document.getElementById('lbl-precio-linea-top').innerText = precioTxt;
+            document.getElementById('lbl-precio-linea-top').innerText = precioLinea.toLocaleString();
         }
 
         function suscribirRondaActiva() {
@@ -373,13 +309,9 @@
             catalogoLineas = ronda.lineas || {};
             bolas = ronda.bolas || [];
             ganadorasOrden = Array.isArray(ronda.ganadorasOrden) ? ronda.ganadorasOrden.slice(0, 4) : [];
-
-            document.getElementById('lbl-ronda-activa').innerText = nombreRondaBonito(rondaActivaId);
             pintarBolas();
             pintarPodio4Lineas();
-            pintarLetrerosLineas();
-            pintarMisLineas();
-            pintarResumenCola();
+            pintarTableroCompacto();
         }
 
         function abrirSala() {
@@ -396,7 +328,7 @@
             db.ref('expressRoom/config/cerrada').on('value', s => {
                 salaCerrada = !!s.val();
                 document.getElementById('banner-espera-vivo').classList.toggle('hidden', !salaCerrada);
-                pintarLetrerosLineas();
+                pintarTableroCompacto();
             });
 
             db.ref('expressRoom/config/precioLinea').on('value', s => {
@@ -419,7 +351,7 @@
             db.ref('expressRoom/config/rondaDobleActiva').on('value', s => {
                 rondaDobleActiva = !!s.val();
                 document.getElementById('banner-ronda-doble').classList.toggle('hidden', !rondaDobleActiva);
-                pintarLetrerosLineas();
+                pintarTableroCompacto();
             });
 
             db.ref('expressRoom/config/rondaActiva').on('value', s => {
@@ -440,16 +372,16 @@
 
             db.ref(`expressUsers/${usuario.id}`).on('value', s => {
                 if (!sesionActiva) return;
-                if (!s.exists()) { sesionActiva = false; alert('Tu cuenta fue eliminada por administración.'); location.reload(); return; }
+                if (!s.exists()) { sesionActiva = false; alert('Tu cuenta fue eliminada.'); location.reload(); return; }
                 const d = s.val() || {};
-                if (d.bloqueada) { sesionActiva = false; alert('Tu cuenta fue suspendida por administración.'); location.reload(); return; }
+                if (d.bloqueada) { sesionActiva = false; alert('Cuenta suspendida.'); location.reload(); return; }
                 document.getElementById('lbl-saldo').innerText = (d.saldo || 0).toLocaleString();
                 pagoMovilGuardado = d.pagoMovil || null;
                 if (pagoMovilGuardado) {
                     document.getElementById('pm-banco').value = pagoMovilGuardado.banco || '';
                     document.getElementById('pm-telefono').value = pagoMovilGuardado.telefono || '';
                     document.getElementById('pm-cedula').value = pagoMovilGuardado.cedula || '';
-                    document.getElementById('pm-estado').innerText = `✅ Vinculado: ${pagoMovilGuardado.banco} · ${pagoMovilGuardado.telefono} · CI ${pagoMovilGuardado.cedula}`;
+                    document.getElementById('pm-estado').innerText = `✅ ${pagoMovilGuardado.banco} · ${pagoMovilGuardado.telefono} · CI ${pagoMovilGuardado.cedula}`;
                 }
                 pintarHistorialMovs(d.movimientos || {});
             });
@@ -476,11 +408,8 @@
         function pintarHistorialMovs(movsObj) {
             const box = document.getElementById('historial-movs');
             if (!box) return;
-            const lista = Object.values(movsObj || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
-            if (!lista.length) {
-                box.innerHTML = 'Sin movimientos todavía.';
-                return;
-            }
+            const lista = Object.values(movsObj || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 10);
+            if (!lista.length) { box.innerHTML = 'Sin movimientos.'; return; }
             box.innerHTML = lista.map(m => {
                 const signo = m.tipo === 'premio' || m.tipo === 'recarga' || m.tipo === 'reembolso' ? '+' : '-';
                 const color = signo === '+' ? 'text-emerald-400' : 'text-rose-400';
@@ -503,19 +432,19 @@
 
         function toggleVoz() {
             vozActiva = !vozActiva;
-            document.getElementById('btn-voz').innerText = vozActiva ? '🔊 Voz ON' : '🔇 Voz OFF';
+            document.getElementById('btn-voz').innerText = vozActiva ? '🔊' : '🔇';
         }
 
         function pintarBolas() {
             const ultima = bolas[bolas.length - 1];
             const el = document.getElementById('bola-actual');
             el.innerText = ultima ?? '--';
-            el.className = `w-20 h-20 rounded-full font-black text-3xl flex items-center justify-center shadow-lg ${ultima ? claseBola(ultima) : 'bg-yellow-400 text-slate-950'}`;
+            el.className = `w-16 h-16 md:w-20 md:h-20 rounded-full font-black text-2xl md:text-3xl flex items-center justify-center shadow-lg ${ultima ? claseBola(ultima) : 'bg-yellow-400 text-slate-950'}`;
 
             const hist = document.getElementById('hist-bolas');
             hist.innerHTML = bolas.length === 0
-                ? '<span class="text-xs text-slate-500">Aún no han salido bolas.</span>'
-                : bolas.slice(-8).reverse().map(n => `<span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center ${claseBola(n)}">${n}</span>`).join('');
+                ? '<span class="text-[11px] text-slate-500">--</span>'
+                : bolas.slice(-6).reverse().map(n => `<span class="w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center ${claseBola(n)}">${n}</span>`).join('');
 
             if (vozActiva && 'speechSynthesis' in window && bolas.length > ultimaVozCount && ultima) {
                 window.speechSynthesis.cancel();
@@ -530,53 +459,43 @@
             const cont = document.getElementById('podio-4-lineas');
             const badge = document.getElementById('contador-ganadoras');
             if (!cont) return;
-
             const validas = (ganadorasOrden || []).slice(0, 4);
-            if (badge) badge.innerText = `${validas.length} / 4 ganadas`;
+            if (badge) badge.innerText = `${validas.length} / 4`;
 
             let html = '';
             for (let idx = 0; idx < 4; idx++) {
                 const lineaId = validas[idx];
                 const lugar = idx + 1;
                 const etiq = ORDINALES_GANADORA[idx];
-                const montoPremio = Number(premiosConfig[lugar] || 0).toLocaleString();
+                const monto = Number(premiosConfig[lugar] || 0).toLocaleString();
                 if (lineaId) {
-                    const cupos = (catalogoLineas[lineaId] && catalogoLineas[lineaId].cupos) || {};
-                    const nombres = Object.values(cupos).map(c => c.nombre).join(', ');
-                    const clavePago = `${rondaActivaId}_${lugar}_${lineaId}`;
-                    const pagado = !!premiosPagadosRonda[clavePago];
-                    html += `
-                        <div class="bg-yellow-500/15 border border-yellow-400 rounded-xl p-2.5">
-                            <div class="text-[11px] font-extrabold text-yellow-300">➡️ ${etiq} · ${montoPremio}</div>
-                            <div class="text-sm font-black text-white mt-0.5">Línea #${lineaId}</div>
-                            <div class="text-[10px] text-slate-300 truncate">${nombres || 'En verificación'}</div>
-                            <div class="text-[9px] font-bold mt-1 ${pagado ? 'text-emerald-300' : 'text-amber-200'}">${pagado ? '✅ Acreditado' : '⏳ Por acreditar'}</div>
-                        </div>`;
+                    const pagado = !!premiosPagadosRonda[`${rondaActivaId}_${lugar}_${lineaId}`];
+                    html += `<div class="bg-yellow-500/15 border border-yellow-400 rounded-xl px-2.5 py-1.5">
+                        <div class="font-extrabold text-yellow-300">${etiq}: #${lineaId}</div>
+                        <div class="text-[10px] text-slate-200">${monto} · ${pagado ? '✅ Pagado' : '⏳ Pendiente'}</div>
+                    </div>`;
                 } else {
-                    html += `
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 opacity-75">
-                            <div class="text-[11px] font-bold text-slate-400">➡️ ${etiq} · ${montoPremio}</div>
-                            <div class="text-xs text-slate-500 mt-1">Pendiente...</div>
-                        </div>`;
+                    html += `<div class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 opacity-70">
+                        <div class="font-bold text-slate-400">${etiq}</div>
+                        <div class="text-[10px] text-slate-500">${monto} · --</div>
+                    </div>`;
                 }
             }
             cont.innerHTML = html;
         }
 
-        function pintarLetrerosLineas() {
-            const grid = document.getElementById('grid-lineas-1-15');
-            const barra = document.getElementById('barra-tablero-1-15');
-            const agarradasEl = document.getElementById('letrero-agarradas');
-            const resumenEl = document.getElementById('resumen-ronda');
-            if (!grid || !agarradasEl) return;
+        function pintarTableroCompacto() {
+            const grid = document.getElementById('tablero-compacto-1-15');
+            const letrero = document.getElementById('letrero-mis-lineas');
+            const resumen = document.getElementById('resumen-ronda');
+            if (!grid) return;
 
             const setB = new Set(bolas);
             const maxCupos = rondaDobleActiva ? 2 : 1;
-            const rondaCompleta4 = ganadorasOrden.length >= 4;
-            let agarradasHTML = '';
-            let barraHTML = '';
-            let gridHTML = '';
-            let ocupadasCount = 0;
+            const cerrada4 = ganadorasOrden.length >= 4;
+            let ocupadas = 0;
+            const mias = [];
+            let html = '';
 
             LINEAS_OFICIALES_1_15.forEach(base => {
                 const i = base.id;
@@ -584,127 +503,46 @@
                 const nums = (linea.nums && linea.nums.length === 5) ? linea.nums : base.nums;
                 const cupos = linea.cupos || {};
                 const cant = Object.keys(cupos).length;
-                const yaLaTengo = !!(usuario && cupos[usuario.id]);
+                const esMia = !!(usuario && cupos[usuario.id]);
                 const llena = cant >= maxCupos;
-                const posGanadora = ganadorasOrden.indexOf(i);
-                const esGanadora = posGanadora !== -1;
+                const posGan = ganadorasOrden.indexOf(i);
                 const hits = nums.filter(n => setB.has(n)).length;
 
-                if (yaLaTengo || llena) ocupadasCount++;
+                if (esMia || llena) ocupadas++;
+                if (esMia) mias.push(i);
 
-                const colorCasilla = esGanadora
-                    ? 'bg-yellow-400 text-slate-950 border-yellow-200'
-                    : yaLaTengo
-                        ? 'bg-emerald-600 text-white border-emerald-300'
-                        : llena
-                            ? 'bg-rose-600 text-white border-rose-300'
-                            : 'bg-slate-900 text-slate-300 border-slate-700';
+                let estilo = 'bg-zinc-950 border-slate-700 text-slate-200 hover:border-pink-400';
+                let badge = `${hits}/5`;
+                let disabled = salaCerrada || cerrada4 || llena || esMia;
 
-                barraHTML += `<div class="py-1.5 rounded-lg border text-center text-xs font-extrabold ${colorCasilla}">#${i}</div>`;
-
-                if (cant > 0 || hits > 0 || esGanadora) {
-                    const flechaTxt = esGanadora ? ` ➡️ ${ORDINALES_GANADORA[posGanadora]}` : '';
-                    const badgeColor = esGanadora
-                        ? 'bg-yellow-500/20 border-yellow-400 text-yellow-200'
-                        : yaLaTengo
-                            ? 'bg-emerald-950/80 border-emerald-400/60 text-emerald-200'
-                            : llena
-                                ? 'bg-rose-950/80 border-rose-400/60 text-rose-200'
-                                : 'bg-slate-900 border-slate-700 text-slate-200';
-                    agarradasHTML += `<span class="border px-2.5 py-1 rounded-lg font-semibold ${badgeColor}">#${i} (${hits}/5)${flechaTxt}</span>`;
+                if (posGan !== -1) {
+                    estilo = 'bg-yellow-400 border-yellow-200 text-slate-950';
+                    badge = `${posGan + 1}.ª`;
+                    disabled = true;
+                } else if (esMia) {
+                    estilo = 'bg-emerald-700 border-emerald-300 text-white';
+                    badge = `➤ ${hits}/5`;
+                    disabled = true;
+                } else if (llena) {
+                    estilo = 'bg-rose-900/80 border-rose-500 text-rose-200';
+                    badge = 'Ocupada';
+                    disabled = true;
                 }
-
-                const bloqueada = salaCerrada || rondaCompleta4 || llena || yaLaTengo;
-                const textoBtn = esGanadora ? `➡️ ${ORDINALES_GANADORA[posGanadora]}` : rondaCompleta4 ? 'Ronda cerrada' : salaCerrada ? 'En pausa' : yaLaTengo ? '✅ Tu línea' : llena ? 'Ocupada' : rondaDobleActiva ? 'Agarrar (Ronda Doble)' : 'Agarrar línea';
-                const bordeTarjeta = esGanadora ? 'border-yellow-400 bg-yellow-950/20' : yaLaTengo ? 'border-emerald-400 bg-emerald-950/20' : llena ? 'border-rose-500/70 bg-rose-950/15' : 'border-purple-500/30 bg-slate-950';
-
-                gridHTML += `
-                    <div class="border ${bordeTarjeta} rounded-xl p-2.5 flex flex-col gap-2">
-                        <div class="flex justify-between items-center text-[11px]">
-                            <strong class="text-yellow-300">Línea #${i} ${esGanadora ? `<span class="text-yellow-200">➡️ ${ORDINALES_GANADORA[posGanadora]}</span>` : ''}</strong>
-                            <span class="font-bold ${esGanadora ? 'text-yellow-300' : yaLaTengo ? 'text-emerald-300' : llena ? 'text-rose-400' : 'text-slate-400'}">${hits}/5</span>
-                        </div>
-                        <div class="grid grid-cols-5 gap-1 text-[11px] font-bold text-center">
-                            ${nums.map(n => `<span class="py-1 rounded ${setB.has(n) ? 'bg-pink-600 text-white' : 'bg-slate-900 text-slate-300'}">${n}</span>`).join('')}
-                        </div>
-                        <button ${bloqueada ? 'disabled' : ''} onclick="agarrarLinea(${i})"
-                            class="w-full py-1.5 rounded-lg text-[11px] font-bold ${bloqueada ? 'bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'}">
-                            ${textoBtn}
-                        </button>
-                    </div>`;
-            });
-
-            if (barra) barra.innerHTML = barraHTML;
-            if (resumenEl) resumenEl.innerText = rondaDobleActiva ? `Ronda Doble · ${ocupadasCount}/${TOTAL_LINEAS}` : `Ocupadas: ${ocupadasCount}/${TOTAL_LINEAS}`;
-            agarradasEl.innerHTML = agarradasHTML || 'Ninguna línea ocupada todavía.';
-            grid.innerHTML = gridHTML;
-        }
-
-        function pintarMisLineas() {
-            const cont = document.getElementById('mis-lineas');
-            const informe = document.getElementById('informe-ronda-activa');
-            const contador = document.getElementById('contador-mis-lineas');
-            if (!cont || !usuario) return;
-
-            const setB = new Set(bolas);
-            let html = '';
-            const chipsInforme = [];
-
-            LINEAS_OFICIALES_1_15.forEach(base => {
-                const i = base.id;
-                const linea = catalogoLineas[i];
-                if (!linea || !linea.cupos || !linea.cupos[usuario.id]) return;
-                const nums = (linea.nums && linea.nums.length === 5) ? linea.nums : base.nums;
-                const hits = nums.filter(n => setB.has(n)).length;
-                const posGanadora = ganadorasOrden.indexOf(i);
-                const gano = hits === 5 || posGanadora !== -1;
-                const subClase = gano ? 'sub-oro font-extrabold' : 'sub-verde';
-                const flecha = posGanadora !== -1 ? ` ➡️ ${ORDINALES_GANADORA[posGanadora]}` : '';
-
-                chipsInforme.push(`<span class="${subClase} pb-0.5 font-bold">Línea #${i} (${hits}/5)${flecha}</span>`);
 
                 html += `
-                    <div class="bg-emerald-950/25 border ${gano ? 'border-yellow-400' : 'border-emerald-500/60'} rounded-xl p-3">
-                        <div class="flex justify-between text-[11px] mb-2">
-                            <span class="font-bold ${subClase} pb-0.5">Línea #${i}${flecha}</span>
-                            <span class="${gano ? 'text-yellow-300 font-extrabold' : 'text-emerald-200'}">${gano ? '🏆 ¡GANÓ!' : hits + '/5'}</span>
-                        </div>
-                        <div class="grid grid-cols-5 gap-1 text-center text-xs font-bold">
-                            ${nums.map(n => `<div class="py-1.5 rounded ${setB.has(n) ? 'bg-pink-600 text-white' : 'bg-slate-900 text-slate-200'}">${n}</div>`).join('')}
-                        </div>
-                    </div>`;
+                    <button ${disabled ? 'disabled' : ''} onclick="agarrarLinea(${i})"
+                        class="border rounded-xl px-2.5 py-2 flex items-center justify-between text-xs font-extrabold transition ${estilo} ${disabled ? 'cursor-default' : 'cursor-pointer'}">
+                        <span>${esMia ? '➤ ' : ''}Línea ${i}</span>
+                        <span class="text-[10px] opacity-95">${badge}</span>
+                    </button>`;
             });
 
-            if (contador) contador.innerText = `${chipsInforme.length} ${chipsInforme.length === 1 ? 'línea' : 'líneas'}`;
-            if (informe) {
-                informe.innerHTML = chipsInforme.length
-                    ? `Tus líneas de la <strong>${nombreRondaBonito(rondaActivaId)}</strong>: <span class="inline-flex flex-wrap gap-2 ml-1">${chipsInforme.join(' · ')}</span>`
-                    : `Aún no tienes líneas en la <strong>${nombreRondaBonito(rondaActivaId)}</strong>.`;
-            }
-            cont.innerHTML = html || 'Aún no has agarrado ninguna línea en esta ronda.';
-        }
-
-        function pintarResumenCola() {
-            const box = document.getElementById('mis-lineas-cola');
-            if (!box || !usuario) return;
-            const filas = [];
-            Object.entries(todasLasRondas || {}).forEach(([rId, rData]) => {
-                if (rId === rondaActivaId || !rData || !rData.lineas) return;
-                const mias = [];
-                Object.entries(rData.lineas).forEach(([lId, lData]) => {
-                    if (lData && lData.cupos && lData.cupos[usuario.id]) {
-                        mias.push(`<span class="sub-verde pb-0.5 font-bold">Línea #${lId}</span>`);
-                    }
-                });
-                if (mias.length) {
-                    filas.push(`<div>Tus líneas de la <strong>${nombreRondaBonito(rId)}</strong>: ${mias.join(' · ')}</div>`);
-                }
-            });
-            if (filas.length) {
-                box.classList.remove('hidden');
-                box.innerHTML = filas.join('');
-            } else {
-                box.classList.add('hidden');
+            grid.innerHTML = html;
+            if (resumen) resumen.innerText = `${ocupadas}/${TOTAL_LINEAS}`;
+            if (letrero) {
+                letrero.innerHTML = mias.length
+                    ? `Llevas la línea <span class="sub-verde font-extrabold">${mias.join(', ')}</span>.`
+                    : 'Llevas la línea: ninguna todavía.';
             }
         }
 
@@ -714,32 +552,23 @@
             const cupoRef = db.ref(`expressRoom/rondas/${rondaActivaId}/lineas/${lineaId}/cupos`);
             const snap = await cupoRef.once('value');
             const cupos = snap.val() || {};
-            if (cupos[usuario.id]) return alert('Ya tienes esta línea en la ronda actual.');
-            if (Object.keys(cupos).length >= maxCupos) return alert('Esa línea ya está ocupada en esta ronda.');
+            if (cupos[usuario.id]) return;
+            if (Object.keys(cupos).length >= maxCupos) return alert('Esa línea ya está ocupada.');
 
             const montoCobro = Number(precioLinea) || 100;
             db.ref(`expressUsers/${usuario.id}/saldo`).transaction(s => {
                 if ((s || 0) < montoCobro) return;
                 return (s || 0) - montoCobro;
             }, async (err, ok) => {
-                if (!ok) return alert('Saldo insuficiente para agarrar esta línea.');
+                if (!ok) return alert('Saldo insuficiente.');
                 try {
                     await cupoRef.child(usuario.id).set({ nombre: usuario.nombre, ts: Date.now() });
                     await db.ref(`expressUsers/${usuario.id}/movimientos`).push({
-                        tipo: 'compra',
-                        monto: montoCobro,
-                        detalle: `${nombreRondaBonito(rondaActivaId)} · Línea #${lineaId}`,
-                        ts: Date.now()
+                        tipo: 'compra', monto: montoCobro, detalle: `Línea ${lineaId}`, ts: Date.now()
                     });
                 } catch (e) {
                     await db.ref(`expressUsers/${usuario.id}/saldo`).transaction(s => (s || 0) + montoCobro);
-                    await db.ref(`expressUsers/${usuario.id}/movimientos`).push({
-                        tipo: 'reembolso',
-                        monto: montoCobro,
-                        detalle: `Reembolso ${nombreRondaBonito(rondaActivaId)} · Línea #${lineaId}`,
-                        ts: Date.now()
-                    });
-                    alert('No se pudo apartar la línea; tu saldo fue devuelto.');
+                    alert('No se pudo apartar; saldo devuelto.');
                 }
             });
         }
@@ -751,33 +580,33 @@
             const cedPm = document.getElementById('pm-cedula').value.trim().replace(/\D/g, '');
             const estadoEl = document.getElementById('pm-estado');
 
-            if (!banco || tel.length < 10 || cedPm.length < 6) return alert('Completa banco, teléfono y cédula del Pago Móvil.');
+            if (!banco || tel.length < 10 || cedPm.length < 6) return alert('Completa banco, teléfono y cédula.');
             if (cedPm !== usuario.id) {
-                estadoEl.innerHTML = '<span class="sub-rojo pb-0.5">❌ La cédula del Pago Móvil debe ser igual a tu cédula de registro.</span>';
-                return alert('La cédula del Pago Móvil debe coincidir con tu cédula de registro.');
+                estadoEl.innerHTML = '<span class="sub-rojo">❌ La cédula debe coincidir con tu cuenta.</span>';
+                return;
             }
 
             const llavePm = `${banco}_${tel}`;
             const idxRef = db.ref(`expressPagoMovilIndex/${llavePm}`);
             const snap = await idxRef.once('value');
             if (snap.exists() && snap.val().cedula !== usuario.id) {
-                estadoEl.innerHTML = '<span class="sub-rojo pb-0.5">❌ Ese Pago Móvil ya está vinculado a otra cédula.</span>';
-                return alert('Ese Pago Móvil ya está registrado con otra cédula.');
+                estadoEl.innerHTML = '<span class="sub-rojo">❌ Pago Móvil ya usado en otra cuenta.</span>';
+                return;
             }
 
             await idxRef.set({ cedula: usuario.id, actualizadoEn: Date.now() });
             await db.ref(`expressUsers/${usuario.id}/pagoMovil`).set({ banco, telefono: tel, cedula: cedPm });
-            estadoEl.innerHTML = `<span class="sub-verde pb-0.5">✅ Vinculado: ${banco} · ${tel} · CI ${cedPm}</span>`;
+            estadoEl.innerHTML = `<span class="sub-verde">✅ ${banco} · ${tel} · CI ${cedPm}</span>`;
         }
 
         function pedirRecarga() {
             const monto = Number(document.getElementById('mov-monto').value);
             const ref = document.getElementById('mov-ref').value.trim();
-            if (!monto || monto <= 0 || !ref) return alert('Indica el monto y la referencia del Pago Móvil.');
+            if (!monto || monto <= 0 || !ref) return alert('Indica monto y referencia.');
             db.ref('expressMovs').push({ userId: usuario.id, nombre: usuario.nombre, tipo: 'recarga', monto, ref, estado: 'pendiente', ts: Date.now() });
             document.getElementById('mov-monto').value = '';
             document.getElementById('mov-ref').value = '';
-            alert('Recarga enviada a verificación.');
+            alert('Recarga enviada.');
         }
 
         function estaEnHorarioRetiroVE() {
@@ -787,10 +616,10 @@
         }
 
         function pedirRetiro() {
-            if (!estaEnHorarioRetiroVE()) return alert('Los retiros son de 8:00 AM a 11:30 PM (hora de Venezuela).');
-            if (!pagoMovilGuardado || pagoMovilGuardado.cedula !== usuario.id) return alert('Primero guarda tu Pago Móvil con tu misma cédula de registro.');
+            if (!estaEnHorarioRetiroVE()) return alert('Retiros: 8:00 AM – 11:30 PM (VE).');
+            if (!pagoMovilGuardado || pagoMovilGuardado.cedula !== usuario.id) return alert('Guarda tu Pago Móvil con tu misma cédula.');
             const monto = Number(document.getElementById('mov-monto').value);
-            if (!monto || monto <= 0) return alert('Indica el monto a retirar.');
+            if (!monto || monto <= 0) return alert('Indica el monto.');
 
             db.ref(`expressUsers/${usuario.id}/saldo`).transaction(s => {
                 if ((s || 0) < monto) return;
@@ -798,9 +627,9 @@
             }, async (err, ok) => {
                 if (!ok) return alert('Saldo insuficiente.');
                 await db.ref('expressMovs').push({ userId: usuario.id, nombre: usuario.nombre, tipo: 'retiro', monto, pagoMovil: pagoMovilGuardado, estado: 'pendiente', ts: Date.now() });
-                await db.ref(`expressUsers/${usuario.id}/movimientos`).push({ tipo: 'retiro', monto, detalle: 'Solicitud de retiro pendiente', ts: Date.now() });
+                await db.ref(`expressUsers/${usuario.id}/movimientos`).push({ tipo: 'retiro', monto, detalle: 'Retiro pendiente', ts: Date.now() });
                 document.getElementById('mov-monto').value = '';
-                alert('Solicitud de retiro registrada.');
+                alert('Retiro registrado.');
             });
         }
 
@@ -808,10 +637,10 @@
             if (!usuario) return;
             const snap = await db.ref(`expressUsers/${usuario.id}`).once('value');
             const data = snap.val() || {};
-            if ((data.saldo || 0) > 0) return alert('Primero retira o deja tu saldo en 0 antes de eliminar tu cuenta.');
+            if ((data.saldo || 0) > 0) return alert('Deja tu saldo en 0 antes de eliminar.');
             const tieneCupo = Object.values(todasLasRondas || {}).some(r => r && r.lineas && Object.values(r.lineas).some(l => l && l.cupos && l.cupos[usuario.id]));
-            if (tieneCupo) return alert('Tienes líneas agarradas en una ronda. Espera a que termine.');
-            if (!confirm('¿Eliminar tu cuenta? Si vuelves luego, tendrás que registrarte de nuevo.')) return;
+            if (tieneCupo) return alert('Tienes líneas agarradas en una ronda.');
+            if (!confirm('¿Eliminar tu cuenta?')) return;
 
             if (data.pagoMovil?.banco && data.pagoMovil?.telefono) {
                 const llavePm = `${String(data.pagoMovil.banco).trim().toUpperCase()}_${String(data.pagoMovil.telefono).replace(/\D/g, '')}`;
@@ -820,7 +649,6 @@
             }
             sesionActiva = false;
             await db.ref(`expressUsers/${usuario.id}`).remove();
-            alert('Tu cuenta fue eliminada.');
             location.reload();
         }
 
@@ -841,7 +669,7 @@
                 btn.className = ok ? 'bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-bold cursor-pointer' : 'bg-slate-800 text-slate-500 py-2 rounded-xl text-xs font-bold cursor-not-allowed';
             }
             const msg = document.getElementById('msg-retiro');
-            if (msg) msg.innerText = ok ? '✅ Retiros abiertos (8:00 AM – 11:30 PM VE). Recargas 24/7.' : '🔒 Retiros cerrados (8:00 AM – 11:30 PM VE). Recargas 24/7.';
+            if (msg) msg.innerText = ok ? '✅ Retiros abiertos (8:00 AM – 11:30 PM VE).' : '🔒 Retiros cerrados (8:00 AM – 11:30 PM VE).';
         }, 1000);
     </script>
 </body>
